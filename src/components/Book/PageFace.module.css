@@ -1,0 +1,39 @@
+.face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--page-radius);
+  background-color: var(--paper);
+  backface-visibility: hidden;
+}
+
+.cover {
+  background-color: var(--cover-sky);
+}
+
+/* The back face sits behind the front; once the leaf turns it faces the viewer, unmirrored. */
+.back {
+  transform: rotateY(180deg);
+  /* Its rotation and the leaf's cancel out, so mirror the radius: rounded on the outer (left) edge. */
+  border-radius: 10px 3px 3px 10px;
+}
+
+.img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+
+/* PLAN.md 4.2: one wide image, shown half per page, never cropped on disk. */
+.half-left,
+.half-right {
+  width: 200%;
+}
+
+.half-right {
+  left: -100%;
+}

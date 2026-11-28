@@ -3,8 +3,8 @@
 | Phase | Status | Notes |
 |---|---|---|
 | 0: Scaffold and pipeline | ✅ done | 44 unit tests + e2e green. Live at https://itsmedha.github.io/sketchbook/ (Pages source: GitHub Actions) |
-| 1: Static book and layout | ⬜ not started | |
-| 2: The flip | ⬜ not started | |
+| 1: Static book and layout | ✅ done | 69 unit + 10 e2e (desktop + mobile) green. CLS < 0.02 with images slowed down. JS 52 KB gzipped |
+| 2: The flip | 🟡 built, needs your feel check | 100 unit + 19 e2e green (no wrong page on any frame while hammering flips). Median drag frame 16.7ms headless; confirm 60fps in Chrome DevTools on your machine, then mark ✅ |
 | 3: Cover, band, open/close | ⬜ not started | |
 | 4: Living margins | ⬜ not started | |
 | 5: Navigation and extras | ⬜ not started | |
@@ -15,6 +15,19 @@ Status key: ⬜ not started · 🟡 in progress · ✅ done
 
 ## Decisions log
 <!-- One line per decision that changes PLAN.md, newest first. e.g. "2026-12-02: band threshold 70px → 55px, felt too stiff on trackpad" -->
+- 2026-11-28: leaves are composited flat (`.leaves` has `perspective` but not `preserve-3d`; each leaf keeps its own 3D for front/back). Stacking is pure z-index, so two leaves can never z-fight. One shared `angle` motion value drives whichever leaf is live (flipping, dragged or peeking).
+- 2026-11-28: drag release also **reverts** on a fast flick against the flip direction (>500px/s), even past halfway. The spec only defined the commit case.
+- 2026-11-28: clicks anywhere on a page flip (left = back, right = forward); dragging only starts in the outer 18% strip. A press that moves >4px outside the strip does nothing. Peek: bottom outer 16% corner.
+- 2026-11-28: the book re-centres (CSS transform transition, `--flip-ms`) during a click flip that opens or closes it, and once a drag lands. Phase 3 still owns the full cover/opening animation.
+- 2026-11-28: book shadow is two page-sized halves that fade (opacity) instead of one element changing `left`, which counted as a 0.25 layout shift. Margin notes and label are keyed by spread id so they are replaced, not moved.
+- 2026-11-28: reduced motion: flips land instantly for now (no rotation, no peek); Phase 6 adds the 200ms crossfade. No sound until there are sound files (Phase 5/7). Keyboard is ←/→ only (rest in Phase 6). Jumps animate but have no UI until the Timeline (Phase 5).
+- 2026-11-28: timings come from tokens.css at runtime (`styles/tokens.ts`), new token `--jump-gap-ms: 60ms`. Springs (120/20 flip, 300/26 peek) and the 0.35 jump speed live in `state/flipMath.ts` as physics constants.
+- 2026-11-28: prev/next are permanent round buttons **under** the book (not beside it: at 1440px the side columns would drop below their 180px minimum). Until Phase 3, "next" on the closed cover also removes the band (stand-in).
+- 2026-11-28: `useBookSize` also caps the spread at `vw − 504px` on desktop so both margins keep their 180px minimum (matters at 1000–1300px). Below 1000px the spread is `min(92vw, vw − 48px)` so it stays inside the gutters. Width is read from `documentElement.clientWidth`: mobile `innerWidth` grows with overflow and fed back into the size.
+- 2026-11-28: page pill shows `page {view} of {openCount}` (one "page" per open spread), `cover` / `back cover` when closed. The inside-back view has empty margins and no date.
+- 2026-11-28: below 1000px (until Phase 6) the two-page spread scales down and the margins stack under it.
+- 2026-11-28: top bar has a fixed height (`--topbar-h`) so the Instrument Serif swap can't push the book down. Layout tokens added: `--gutter`, `--topbar-h`, `--margin-gap`, `--control-size`, `--control-gap`, `--spine-w`.
+- 2026-11-28: Phase 1 flips are instant: `BookProvider` answers every `FLIP_START` with `FLIP_END` in an effect. Phase 2 replaces that with the animated Leaf. The ±3 image window and ±2 eager-load window from 9.2 / section 5 are already in (`state/view.ts`).
 - 2026-11-28: placeholders go to `content/placeholders/` (gitignored), not `content/raw/`, so raw stays real scans only. `process-images` reads both; a real scan with the same name wins.
 - 2026-11-28: view numbering. `spreadCount = spreads.length + 1`: views 1..n are the authored spreads, view n+1 is the last page's verso + inside back cover (a real book has this spread), n+2 is the closed back. The last paper leaf's back is blank, not `insideBack` (the spec's rule would have shown `insideBack` twice).
 - 2026-11-28: if the first spread has art on its left (or is full-bleed), it wins over `cover.insideFront` (the spec's rule would have dropped `spreads[0].left`).
@@ -25,7 +38,13 @@ Status key: ⬜ not started · 🟡 in progress · ✅ done
 
 ## Known issues / follow-ups
 <!-- Bugs or ideas found along the way that aren't part of the current phase -->
+- Phase 2 feel check by hand: corner peek is a whole-page 12° lift (as specced) and reads as subtle. Might want a bigger angle or a real corner curl.
+- Headless Chrome (software rendering) shows occasional long frames at the end of a drag with no long JS tasks, i.e. paint cost, not code. Check on a real GPU: `PERF=1 npx playwright test -g "frame times" --project=desktop --workers=1` logs it, the DevTools performance panel is the real test.
+- On the temporary stacked phone layout the margins shift content below them after a flip (CLS check skipped on mobile after flips). Goes away with MobileCard in Phase 6.
+- Test setup polyfills `PointerEvent` (jsdom has none) and tests mock `matchMedia` (`src/test/matchMedia.ts`).
 - Prettier skips `*.md` and `.claude/` so it doesn't reflow the docs' tables.
 - `vol-01.ts` intro says "15 pages", which is a placeholder number. Fix it when the real scans go in.
 - CI warns that `actions/checkout@v4`, `setup-node@v4`, `configure-pages@v5` and `upload-artifact@v4` target deprecated Node 20. They still run; bump versions in Phase 7.
-- JS is currently 46 KB gzipped (React + fonts CSS only); budget is 120 KB.
+- JS is currently 52 KB gzipped; budget is 120 KB.
+- Fonts aren't preloaded yet (section 11, Phase 6). Margin text reflows slightly when they swap in; the book doesn't move.
+- On mobile the stacked notes are still right-aligned. Phase 6 replaces them with MobileCard.

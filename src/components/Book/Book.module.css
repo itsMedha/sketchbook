@@ -1,0 +1,41 @@
+.book {
+  position: relative;
+  width: calc(2 * var(--page-w));
+  height: var(--page-h);
+  flex: none;
+  transition: transform var(--flip-ms) var(--ease-page);
+}
+
+.leaves {
+  position: absolute;
+  inset: 0;
+  perspective: 2200px;
+}
+
+/* Soft shadow under whatever part of the book is on the desk: one half per page, so opening only
+   fades the other half in (opacity, not layout). */
+.shadow {
+  position: absolute;
+  top: 0;
+  width: var(--page-w);
+  height: var(--page-h);
+  box-shadow:
+    0 34px 70px -12px rgb(0 0 0 / 0.55),
+    0 12px 24px -8px rgb(0 0 0 / 0.4);
+  transition: opacity var(--flip-ms) var(--ease-page);
+}
+
+.shadowLeft {
+  left: 0;
+  border-radius: 10px 3px 3px 10px;
+}
+
+.shadowRight {
+  left: 50%;
+  border-radius: var(--page-radius);
+}
+
+.book[data-shadow='right'] .shadowLeft,
+.book[data-shadow='left'] .shadowRight {
+  opacity: 0;
+}

@@ -1,0 +1,84 @@
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { beforeAll, describe, expect, it } from 'vitest';
+import App from './App';
+import { book } from './content/book';
+import { spreadCount } from './content/derive';
+import { installMatchMedia } from './test/matchMedia';
+
+// These tests check layout and content, not animation: with reduced motion, flips land instantly.
+beforeAll(() => installMatchMedia(true));
+
+const openCount = spreadCount(book);
+const next = () => fireEvent.click(screen.getByRole('button', { name: /next page|open the book/i }));
+const prev = () => fireEvent.click(screen.getByRole('button', { name: 'Previous page' }));
+const pill = () => screen.getByTestId('page-pill').textContent;
+const bookEl = () => screen.getByRole('region', { name: `${book.title}, ${book.volume}` });
+
+describe('App (book at rest)', () => {
+  it('starts closed on the cover with the intro in the margins', () => {
+    render(<App />);
+    expect(pill()).toBe('cover');
+    expect(bookEl()).toHaveAttribute('data-kind', 'closed-front');
+    expect(screen.getByTestId('margin-right')).toHaveTextContent(book.intro.right);
+    expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled();
+  });
+
+  it('reaches every view forwards and backwards with the buttons', () => {
+    render(<App />);
+    for (let view = 1; view <= openCount + 1; view++) {
+      next();
+      expect(bookEl()).toHaveAttribute('data-view', String(view));
+    }
+    expect(pill()).toBe('back cover');
+    expect(screen.getByTestId('margin-left')).toHaveTextContent(book.outro.message);
+    expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
+
+    for (let view = openCount; view >= 0; view--) {
+      prev();
+      expect(bookEl()).toHaveAttribute('data-view', String(view));
+    }
+    expect(pill()).toBe('cover');
+  });
+
+  it('shows the date, notes and label of the first spread', () => {
+    render(<App />);
+    next();
+    const first = book.spreads[0];
+    expect(pill()).toBe(`page 1 of ${openCount}`);
+    expect(screen.getByTestId('date-line')).toHaveTextContent(first?.date ?? '');
+    if (first?.notes?.drawing) expect(screen.getByText(first.notes.drawing)).toBeInTheDocument();
+    if (first?.label)
+      expect(within(screen.getByTestId('gallery-label')).getByText(first.label.title)).toBeInTheDocument();
+  });
+
+  it('splits a full-bleed image across facing pages and dims the margins', () => {
+    const index = book.spreads.findIndex((s) => s.layout === 'full-bleed');
+    expect(index).toBeGreaterThanOrEqual(0);
+    render(<App initialView={index + 1} />);
+
+    const spread = book.spreads[index];
+    const visible = screen.getAllByAltText(spread?.image?.alt ?? '');
+    // Exactly two images carry the alt text (the two halves), both visible to assistive tech.
+    expect(visible).toHaveLength(2);
+    expect(visible.map((img) => img.className).sort()).toEqual(
+      [expect.stringContaining('half-left'), expect.stringContaining('half-right')].sort(),
+    );
+    expect(screen.getByTestId('margin-left')).toHaveAttribute('data-dim', 'true');
+    // Title only on full-bleed spreads.
+    expect(screen.getByTestId('gallery-label').querySelector('dl')).toBeNull();
+  });
+
+  it('marks only the two faces on top as visible to assistive tech', () => {
+    render(<App initialView={2} />);
+    const faces = bookEl().querySelectorAll('[data-face]:not([aria-hidden])');
+    expect(faces).toHaveLength(2);
+  });
+
+  it('uses the paper image for blank sides, with empty alt text', () => {
+    render(<App initialView={1} />);
+    const blank = bookEl().querySelector('[data-face="blank"]:not([aria-hidden]) img');
+    expect(blank).not.toBeNull();
+    expect(blank).toHaveAttribute('alt', '');
+    expect(blank?.getAttribute('src')).toContain(book.paper);
+  });
+});

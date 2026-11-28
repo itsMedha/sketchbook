@@ -1,6 +1,38 @@
+import type { CSSProperties } from 'react';
+import { Book } from './components/Book/Book';
+import { PrevNext } from './components/Book/PrevNext';
+import { DateLine } from './components/Margins/DateLine';
+import { LeftMargin, RightMargin } from './components/Margins/Margins';
 import { Stage } from './components/Stage/Stage';
+import { TopBar } from './components/TopBar/TopBar';
 import { book } from './content/book';
+import { useBookSize } from './hooks/useBookSize';
+import { BookProvider } from './state/BookContext';
+import styles from './App.module.css';
 
-export default function App() {
-  return <Stage aria-label={`${book.title}, ${book.volume}`} />;
+export default function App({ initialView }: { initialView?: number }) {
+  const { pageW, pageH } = useBookSize(book.aspectRatio);
+  const vars = { '--page-w': `${pageW}px`, '--page-h': `${pageH}px` } as CSSProperties;
+
+  return (
+    <BookProvider book={book} initialView={initialView}>
+      <Stage
+        aria-label={`${book.title}, ${book.volume}`}
+        style={vars}
+        top={<TopBar />}
+        left={<LeftMargin />}
+        right={<RightMargin />}
+        centre={
+          <>
+            <DateLine />
+            <Book pageW={pageW} />
+            <div className={styles.controls}>
+              <PrevNext position="prev" />
+              <PrevNext position="next" />
+            </div>
+          </>
+        }
+      />
+    </BookProvider>
+  );
 }

@@ -1,0 +1,58 @@
+import { describe, expect, it } from 'vitest';
+import { computeBookSize, GUTTER, SIDE_RESERVE } from './bookSize';
+
+const A = 0.707;
+
+describe('computeBookSize', () => {
+  it('is limited by height on a typical laptop', () => {
+    const { pageW, pageH } = computeBookSize(1440, 900, A);
+    // 72vh = 648px tall; 2 pages × 458 = 916px < min(70vw, 1100) = 1008px
+    expect(pageH).toBeLessThanOrEqual(648);
+    expect(pageH).toBeGreaterThan(640);
+    expect(2 * pageW).toBeLessThanOrEqual(1008);
+  });
+
+  it('is limited by 70vw on a tall desktop window', () => {
+    const { pageW } = computeBookSize(1600, 2400, A);
+    expect(2 * pageW).toBeLessThanOrEqual(1100);
+    expect(2 * pageW).toBeGreaterThan(1090);
+  });
+
+  it('leaves room for both 180px margins on a small desktop', () => {
+    const { pageW } = computeBookSize(1000, 1400, A);
+    expect(2 * pageW).toBeLessThanOrEqual(1000 - SIDE_RESERVE);
+    expect(2 * pageW).toBeGreaterThan(1000 - SIDE_RESERVE - 4);
+  });
+
+  it('never exceeds 1100px wide on huge screens', () => {
+    const { pageW } = computeBookSize(3840, 2160, A);
+    expect(2 * pageW).toBeLessThanOrEqual(1100);
+  });
+
+  it('uses 92vw for the spread on a tablet', () => {
+    const { pageW } = computeBookSize(900, 1600, A);
+    expect(2 * pageW).toBeLessThanOrEqual(900 * 0.92);
+    expect(2 * pageW).toBeGreaterThan(900 * 0.92 - 4);
+  });
+
+  it('stays inside the gutters on a phone', () => {
+    const { pageW } = computeBookSize(390, 844, A);
+    expect(2 * pageW).toBeLessThanOrEqual(390 - 2 * GUTTER);
+    expect(2 * pageW).toBeGreaterThan(390 - 2 * GUTTER - 4);
+  });
+
+  it('keeps the aspect ratio within a pixel', () => {
+    const { pageW, pageH } = computeBookSize(1440, 900, A);
+    expect(Math.abs(pageW / A - pageH)).toBeLessThanOrEqual(1);
+  });
+
+  it('returns whole pixels', () => {
+    const { pageW, pageH } = computeBookSize(1337, 811, A);
+    expect(Number.isInteger(pageW)).toBe(true);
+    expect(Number.isInteger(pageH)).toBe(true);
+  });
+
+  it('returns zero for a zero viewport', () => {
+    expect(computeBookSize(0, 0, A)).toEqual({ pageW: 0, pageH: 0 });
+  });
+});

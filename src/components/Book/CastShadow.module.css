@@ -1,0 +1,22 @@
+.shadow {
+  position: absolute;
+  top: 0;
+  width: var(--page-w);
+  height: var(--page-h);
+  pointer-events: none;
+}
+
+/* Darkest just past the turning page's edge, fading out across the page beneath. */
+.right {
+  left: 50%;
+  transform-origin: left center;
+  background: linear-gradient(to right, rgb(0 0 0 / 0.2) 0%, rgb(0 0 0 / 1) 80%, rgb(0 0 0 / 0) 100%);
+  border-radius: 0 10px 10px 0;
+}
+
+.left {
+  right: 50%;
+  transform-origin: right center;
+  background: linear-gradient(to left, rgb(0 0 0 / 0.2) 0%, rgb(0 0 0 / 1) 80%, rgb(0 0 0 / 0) 100%);
+  border-radius: 10px 0 0 10px;
+}

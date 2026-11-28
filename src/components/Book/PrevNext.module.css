@@ -1,0 +1,23 @@
+.button {
+  display: grid;
+  place-items: center;
+  width: var(--control-size);
+  height: var(--control-size);
+  flex: none;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--desk-ink) 55%, transparent);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--desk-ink);
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  border-color: var(--desk-ink);
+  background: color-mix(in srgb, var(--desk-ink) 8%, transparent);
+}
+
+.button:disabled {
+  opacity: 0.25;
+  cursor: default;
+}

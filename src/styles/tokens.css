@@ -11,8 +11,16 @@
   --font-title: 'Instrument Serif', serif; /* italic for titles */
   --font-hand: 'Caveat', cursive; /* notes, dates */
   --font-mono: 'Space Mono', monospace; /* labels, page pill */
+  /* layout */
+  --gutter: 24px;
+  --topbar-h: 72px; /* top bar height, mirrored under the book so it sits optically centred */
+  --margin-gap: 48px;
+  --control-size: 40px;
+  --control-gap: 20px;
+  --spine-w: 28px;
   /* motion */
   --flip-ms: 750ms;
+  --jump-gap-ms: 60ms; /* pause between the quick flips of a far jump */
   --ease-page: cubic-bezier(0.645, 0.045, 0.355, 1);
   --cover-ms: 1100ms;
   --panel-ms: 320ms;

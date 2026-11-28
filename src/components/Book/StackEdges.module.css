@@ -1,0 +1,33 @@
+.stack {
+  position: absolute;
+  top: 0;
+  width: var(--page-w);
+  height: var(--page-h);
+  pointer-events: none;
+}
+
+.right {
+  left: 50%;
+}
+
+.left {
+  right: 50%;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--paper) 90%, #6b5d48);
+  border: 1px solid rgb(0 0 0 / 0.12);
+  transition:
+    transform var(--panel-ms) var(--ease-page),
+    opacity var(--panel-ms) ease;
+}
+
+.right .layer {
+  border-radius: var(--page-radius);
+}
+
+.left .layer {
+  border-radius: 10px 3px 3px 10px;
+}

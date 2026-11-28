@@ -1,0 +1,24 @@
+.leaf {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--page-w);
+  height: var(--page-h);
+  transform-origin: left center;
+  transform-style: preserve-3d;
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Front: dark at the spine (its left edge). Back: the mirror, dark at its right edge on screen. */
+.shade-front {
+  background: linear-gradient(to right, rgb(0 0 0 / 1) 0%, rgb(0 0 0 / 0.35) 35%, rgb(0 0 0 / 0) 100%);
+}
+
+.shade-back {
+  background: linear-gradient(to left, rgb(0 0 0 / 1) 0%, rgb(0 0 0 / 0.35) 35%, rgb(0 0 0 / 0) 100%);
+}

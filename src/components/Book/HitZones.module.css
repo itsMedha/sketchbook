@@ -1,0 +1,49 @@
+.zone {
+  position: absolute;
+  top: 0;
+  width: var(--page-w);
+  height: var(--page-h);
+  z-index: 1001;
+  pointer-events: none;
+  /* vertical scrolling still works on touch; horizontal moves are ours */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.zone[data-enabled] {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.left {
+  right: 50%;
+}
+
+.right {
+  left: 50%;
+}
+
+/* The outer 18% of the page (flipMath DRAG_ZONE): grab to turn by hand. */
+.strip {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 18%;
+}
+
+.left .strip {
+  left: 0;
+}
+
+.right .strip {
+  right: 0;
+}
+
+.zone[data-enabled] .strip {
+  cursor: grab;
+}
+
+.zone[data-enabled] .strip:active {
+  cursor: grabbing;
+}

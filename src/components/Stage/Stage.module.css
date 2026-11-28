@@ -1,6 +1,56 @@
 .stage {
   position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
   min-height: 100%;
   background: var(--desk);
   color: var(--desk-ink);
+}
+
+/* Narrow screens: the book first, then the margins stacked under it (Phase 6 redesigns this). */
+.columns {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  padding: 0 var(--gutter) var(--gutter);
+}
+
+.centre {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.left,
+.right {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+@media (min-width: 1000px) {
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) auto minmax(180px, 1fr);
+    grid-template-areas: 'left centre right';
+    align-items: center;
+    gap: var(--margin-gap);
+    padding-bottom: calc(var(--gutter) + var(--topbar-h));
+  }
+
+  .centre {
+    grid-area: centre;
+  }
+
+  .left {
+    grid-area: left;
+    justify-content: flex-end;
+  }
+
+  .right {
+    grid-area: right;
+    justify-content: flex-start;
+  }
 }
