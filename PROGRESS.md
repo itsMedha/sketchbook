@@ -2,7 +2,7 @@
 
 | Phase | Status | Notes |
 |---|---|---|
-| 0: Scaffold and pipeline | 🟡 built, not deployed yet | typecheck/lint/44 unit tests/e2e all green locally. Needs first push + Pages source set to "GitHub Actions" |
+| 0: Scaffold and pipeline | ✅ done | 44 unit tests + e2e green. Live at https://itsmedha.github.io/sketchbook/ (Pages source: GitHub Actions) |
 | 1: Static book and layout | ⬜ not started | |
 | 2: The flip | ⬜ not started | |
 | 3: Cover, band, open/close | ⬜ not started | |
@@ -27,4 +27,5 @@ Status key: ⬜ not started · 🟡 in progress · ✅ done
 <!-- Bugs or ideas found along the way that aren't part of the current phase -->
 - Prettier skips `*.md` and `.claude/` so it doesn't reflow the docs' tables.
 - `vol-01.ts` intro says "15 pages", which is a placeholder number. Fix it when the real scans go in.
+- CI warns that `actions/checkout@v4`, `setup-node@v4`, `configure-pages@v5` and `upload-artifact@v4` target deprecated Node 20. They still run; bump versions in Phase 7.
 - JS is currently 46 KB gzipped (React + fonts CSS only); budget is 120 KB.
