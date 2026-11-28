@@ -1,4 +1,4 @@
-import type { Book, Leaf, LeafFace, PageSide, Spread } from './types';
+import type { ArtSide, Book, Leaf, LeafFace, PageSide, Spread } from './types';
 
 /**
  * Views ("spreads" in the state machine) are numbered by how many leaves are turned:
@@ -76,4 +76,9 @@ export function contentSpreadAt(book: Book, view: number): Spread | undefined {
 
 function cover(src: string, which: 'front' | 'back'): LeafFace {
   return { kind: 'cover', src, which };
+}
+
+/** A page with a drawing on it. An art side with empty alt text is just paper (a real blank page). */
+export function isDrawing(face: LeafFace | undefined): face is ArtSide {
+  return face?.kind === 'art' && face.alt !== '';
 }

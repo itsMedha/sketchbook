@@ -9,7 +9,7 @@ import sharp from 'sharp';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = path.join(root, 'content', 'placeholders');
 
-const ASPECT = 0.707; // keep in sync with aspectRatio in content/vol-01.ts
+const ASPECT = 0.66; // keep in sync with aspectRatio in content/vol-01.ts
 const H = 1414;
 const W = Math.round(H * ASPECT);
 

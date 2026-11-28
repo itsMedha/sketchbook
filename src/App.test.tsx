@@ -65,12 +65,11 @@ describe('App (book at rest)', () => {
     expect(pill()).toBe('cover');
   });
 
-  it('shows the date, notes and label of the first spread', async () => {
+  it('shows the notes and label of the first spread', async () => {
     render(<App />);
     await openBook();
     const first = book.spreads[0];
     expect(pill()).toBe(`page 1 of ${openCount}`);
-    expect(screen.getByTestId('date-line')).toHaveTextContent(first?.date ?? '');
     if (first?.notes?.drawing) expect(await screen.findByText(first.notes.drawing)).toBeInTheDocument();
     if (first?.label)
       expect(
@@ -101,8 +100,16 @@ describe('App (book at rest)', () => {
     expect(faces).toHaveLength(2);
   });
 
-  it('uses the paper image for blank sides, with empty alt text', () => {
+  it('shows a real blank page as decorative paper (empty alt text)', () => {
     render(<App initialView={1} />);
+    const left = bookEl().querySelectorAll('[data-face]:not([aria-hidden]) img')[0];
+    expect(left).toHaveAttribute('alt', '');
+    expect(left?.getAttribute('src')).toContain('-left');
+  });
+
+  it('uses the paper image for blank sides, with empty alt text', () => {
+    // The last open view: the final page's back and the inside of the back cover.
+    render(<App initialView={openCount} />);
     const blank = bookEl().querySelector('[data-face="blank"]:not([aria-hidden]) img');
     expect(blank).not.toBeNull();
     expect(blank).toHaveAttribute('alt', '');

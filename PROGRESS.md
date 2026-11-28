@@ -15,6 +15,9 @@ Status key: ⬜ not started · 🟡 in progress · ✅ done
 
 ## Decisions log
 <!-- One line per decision that changes PLAN.md, newest first. e.g. "2026-12-02: band threshold 70px → 55px, felt too stiff on trackpad" -->
+- 2026-11-29: real pages in: 16 spreads from `content/raw/manifest.json` (spread 4, the otter, is full-bleed). Each drawing faces its own real blank page (`NN-name-left`, an art side with `alt: ""` = decorative paper: skipped on phones and in the zoom view). Notes and labels (title + medium) are drafts written from looking at each drawing; replace with your own words. Cover, back cover and plain paper are still placeholders.
+- 2026-11-29: dates removed: no `date` field, no date line above the book (its row is gone, `VERTICAL_RESERVE` 300 → 262), the timeline tip and grid caption show the title, the live region says `Spread 1 of 17, Cat and fish`. The intro shows `vol. 01 · 16 drawings`.
+- 2026-11-29: `aspectRatio` 0.66 (pages are 1188 × 1800, stitched binding). `ArtSide.uprightRotationDeg`: spreads 1–3 are drawn sideways; only the Lightbox turns them upright, the book shows them as they are.
 - 2026-11-29: single-page mode runs the same machine over a list of single pages (`content/mobile.ts`): cover, each spread's pages (blank left pages and a blank inside-back skipped; full-bleed = one wide page), back cover. The context exposes `toSpread` / `fromSpread`, so the URL, pill, timeline, grid, margins and lightbox still speak in spreads. Switching across 1000px remounts the book at the same spread.
 - 2026-11-29: phones: swipe anywhere on the page (its direction decides), tap left/right half, a mostly vertical move scrolls instead; no corner peek. A turned page has no back (it turns away and is gone). Pinch on a page opens the lightbox.
 - 2026-11-29: MobileCard replaces the stacked margins on phones (notes ⇄ label; intro/outro on the covers). The whole card is tappable, and a real "see the label / see the notes" button is the accessible control.
@@ -65,7 +68,8 @@ Status key: ⬜ not started · 🟡 in progress · ✅ done
 
 ## Known issues / follow-ups
 <!-- Bugs or ideas found along the way that aren't part of the current phase -->
-- Real scans are in `content/raw/` (untracked, ~58 MB, 9 drawings + `-left` pages, added 2026-11-29). Not referenced by `vol-01.ts` yet: Phase 7.
+- Real scans are in `content/raw/` (~58 MB, 16 drawings + 15 `-left` pages, manifest, notes) and now used by `vol-01.ts`. Not committed yet.
+- The quick-flick e2e test is marked timing-sensitive (2 retries): on a busy machine synthetic mouse moves can arrive too slowly to count as a flick.
 - WebKit (iPhone) can't run on this Windows machine: Playwright's WebKit needs harfbuzz.dll. It was downloaded but not added as a project. It would run in CI on Linux (`npx playwright install --with-deps webkit`).
 - JS is now 113 KB gzipped (budget 120 KB). Check what's heavy in Phase 7.
 - `npm audit`: vitest / @vitest/mocker / tinypool (critical, dev-only) and sharp (high, build-time). Upgrading vitest is a major version bump; not done.

@@ -105,7 +105,7 @@ test('Home and End go to the covers; the live region says where the book is', as
   await page.keyboard.press('ArrowRight');
   await expect(book(page)).toHaveAttribute('data-spread', '1', { timeout: 10_000 });
   await settled(page);
-  await expect(page.getByTestId('live-region')).toHaveText(/^Spread 1 of \d+, 14 July 2025, Orange season$/);
+  await expect(page.getByTestId('live-region')).toHaveText(/^Spread 1 of \d+, Cat and fish$/);
 });
 
 test('removing the band from the keyboard moves focus to the next button', async ({ page }) => {

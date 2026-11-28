@@ -92,8 +92,8 @@ test('nothing shifts while images load', async ({ page, isMobile }) => {
 test('full-bleed spread shows the two halves side by side', async ({ page, isMobile }) => {
   test.skip(isMobile, 'two-page layout; single pages are covered in mobile.spec');
   await page.goto('./');
-  // Placeholder content: spread 3 ("rooftops") is the first full-bleed one.
-  await goTo(page, 3);
+  // Spread 4 (the otter) is the full-bleed one.
+  await goTo(page, 4);
   const halves = book(page).locator('[data-face="art"]:not([aria-hidden]) img');
   await expect(halves).toHaveCount(2);
   const faces = book(page).locator('[data-face]:not([aria-hidden])');
@@ -112,7 +112,7 @@ test('screenshots', async ({ page }, info) => {
   await page.screenshot({ path: info.outputPath('0-cover.png') });
   for (const [view, name] of [
     [1, '1-single'],
-    [3, '3-full-bleed'],
+    [4, '4-full-bleed'],
   ] as const) {
     await goTo(page, view);
     await page.waitForLoadState('networkidle');

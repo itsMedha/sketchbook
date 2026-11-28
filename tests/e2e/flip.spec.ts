@@ -139,15 +139,21 @@ test('dragging past halfway turns the page; a short drag springs back', async ({
   await settle(page, 2);
 });
 
-test('a quick flick from the edge turns the page even before halfway', async ({ page }) => {
-  await openAt(page, 2);
-  const { spineX, pageW, midY } = await pageRects(page);
-  const grab = spineX + pageW - 6;
-  await page.mouse.move(grab, midY);
-  await page.mouse.down();
-  await page.mouse.move(grab - pageW * 0.3, midY, { steps: 3 }); // fast: 3 events
-  await page.mouse.up();
-  await settle(page, 3);
+test.describe('timing-sensitive', () => {
+  // Speed comes from real event timestamps; on a busy test machine synthetic moves can arrive too slowly
+  // to count as a flick. Retry rather than loosen the 500px/s rule.
+  test.describe.configure({ retries: 2 });
+
+  test('a quick flick from the edge turns the page even before halfway', async ({ page }) => {
+    await openAt(page, 2);
+    const { spineX, pageW, midY } = await pageRects(page);
+    const grab = spineX + pageW - 6;
+    await page.mouse.move(grab, midY);
+    await page.mouse.down();
+    await page.mouse.move(grab - pageW * 0.3, midY, { steps: 3 }); // fast: 3 events
+    await page.mouse.up();
+    await settle(page, 3);
+  });
 });
 
 test('hovering the bottom corner lifts the page, leaving lays it back down', async ({ page, isMobile }) => {

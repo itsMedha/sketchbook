@@ -1,4 +1,12 @@
-export type ArtSide = { kind: 'art'; src: string; alt: string; half?: 'left' | 'right' };
+export type ArtSide = {
+  kind: 'art';
+  src: string;
+  /** '' marks a page that is just paper (e.g. a real blank left page): decorative, not a drawing */
+  alt: string;
+  half?: 'left' | 'right';
+  /** drawn sideways: rotate clockwise by this much to view upright. Only the Lightbox does; the book shows the page as it is. */
+  uprightRotationDeg?: number;
+};
 export type BlankSide = { kind: 'blank' };
 export type PageSide = ArtSide | BlankSide;
 
@@ -7,8 +15,6 @@ export type NoteKey = 'drawing' | 'learned' | 'redo';
 export interface Spread {
   /** url-safe, e.g. "orange-season" */
   id: string;
-  /** display string, e.g. "14 july 2026" */
-  date?: string;
   layout: 'single' | 'full-bleed';
   /** single: left defaults to blank, right is the art */
   left?: PageSide;

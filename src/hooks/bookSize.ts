@@ -14,10 +14,10 @@ export interface BookSize {
  */
 export const SIDE_RESERVE = 2 * 180 + 2 * 48 + 2 * 24;
 /**
- * Height the desktop layout needs above and below the book: top bar, date, hint, timeline, toolbar and
+ * Height the desktop layout needs above and below the book: top bar, hint, timeline, toolbar and
  * the gaps between them. Keep in sync with tokens.css and the Stage / Timeline / Toolbar styles.
  */
-export const VERTICAL_RESERVE = 300;
+export const VERTICAL_RESERVE = 262;
 /** Stage padding on each side (--gutter). */
 export const GUTTER = 24;
 

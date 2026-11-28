@@ -11,8 +11,8 @@ const BASE = import.meta.env.BASE_URL;
 
 /**
  * One thumbnail per spread under the book (PLAN.md 9.6). The current one is raised and outlined; hovering
- * or focusing one shows its date; clicking jumps there. Scrolls sideways when it overflows, keeping the
- * current thumbnail in view. The date tip lives outside the scroller so it is never clipped.
+ * or focusing one shows its title; clicking jumps there. Scrolls sideways when it overflows, keeping the
+ * current thumbnail in view. The tip lives outside the scroller so it is never clipped.
  */
 export function Timeline() {
   const { book, state, toSpread } = useBook();
@@ -50,7 +50,7 @@ export function Timeline() {
           const view = i + 1;
           const thumb = timelineThumb(book, spread);
           const meta = images[thumb.src];
-          const name = [`Spread ${view}`, spread.date, spread.label?.title].filter(Boolean).join(', ');
+          const name = [`Spread ${view}`, spread.label?.title].filter(Boolean).join(', ');
           return (
             <li key={spread.id}>
               <button
@@ -62,9 +62,9 @@ export function Timeline() {
                 aria-current={view === current ? 'page' : undefined}
                 style={{ '--thumb-bg': meta?.dominant ?? 'var(--paper)' } as CSSProperties}
                 onClick={() => navigate(view)}
-                onPointerEnter={(e) => showTip(e.currentTarget, spread.date)}
+                onPointerEnter={(e) => showTip(e.currentTarget, spread.label?.title)}
                 onPointerLeave={() => setTip(null)}
-                onFocus={(e) => showTip(e.currentTarget, spread.date)}
+                onFocus={(e) => showTip(e.currentTarget, spread.label?.title)}
                 onBlur={() => setTip(null)}
               >
                 {meta && (

@@ -79,7 +79,7 @@ test('every spread starts on a page with something on it, and full-bleed shows w
   await settled(page);
   let lastSpread = -1;
   const next = page.getByRole('button', { name: 'Next page' });
-  while ((await spread(page)) <= 13 && (await next.isEnabled())) {
+  while (await next.isEnabled()) {
     const s = await spread(page);
     const face = book(page).locator('[data-face]:not([aria-hidden])').first();
     if (s !== lastSpread) await expect(face).not.toHaveAttribute('data-face', 'blank');
@@ -185,7 +185,7 @@ test('the band comes off with a touch drag', async ({ page }) => {
 });
 
 test('a pinch on the page opens the zoom', async ({ page }) => {
-  await page.goto('./#/p/3');
+  await page.goto('./#/p/4');
   await settled(page);
   await book(page).evaluate((el) => {
     const r = el.getBoundingClientRect();

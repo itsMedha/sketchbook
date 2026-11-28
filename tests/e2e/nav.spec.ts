@@ -118,7 +118,11 @@ test('the lightbox is fully keyboard-usable', async ({ page }) => {
   await expect(box).toBeVisible();
   await expect(box.getByRole('button', { name: 'Close zoom' })).toBeFocused();
   const art = page.getByTestId('lightbox-art');
-  await expect(art.locator('img')).toHaveAttribute('alt', /hands/);
+  // Spread 1 is drawn sideways: the zoom shows it upright (a portrait box, the image turned 90°).
+  await expect(art.locator('img')).toHaveAttribute('alt', /cat/);
+  await expect(art.locator('img')).toHaveAttribute('data-rotate', '90');
+  const upright = await art.boundingBox();
+  expect((upright?.width ?? 0) / (upright?.height ?? 1)).toBeCloseTo(1 / 0.66, 1);
 
   const scale = () => art.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a);
   await page.keyboard.press('+');
@@ -142,13 +146,13 @@ test('the lightbox zooms with double-click and the wheel, and shows full-bleed a
   isMobile,
 }) => {
   test.skip(isMobile, 'mouse gestures');
-  await page.goto('./#/p/3'); // placeholder spread 3 is full-bleed
-  await settle(page, 3);
+  await page.goto('./#/p/4'); // spread 4 (the otter) is full-bleed
+  await settle(page, 4);
   await tool(page, 'Zoom into the drawing').click();
   const art = page.getByTestId('lightbox-art');
   await expect(art.locator('img')).toHaveCount(1);
   const size = await art.boundingBox();
-  expect((size?.width ?? 0) / (size?.height ?? 1)).toBeCloseTo(1.414, 1);
+  expect((size?.width ?? 0) / (size?.height ?? 1)).toBeCloseTo(2 * 0.66, 1);
 
   const scale = () => art.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a);
   const vp = page.viewportSize() ?? { width: 1440, height: 900 };
@@ -204,7 +208,7 @@ for (const size of [
 
 test('nothing makes the page scroll sideways on a phone', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phone layout');
-  for (const url of ['./', './#/p/3']) {
+  for (const url of ['./', './#/p/4']) {
     await page.goto(url);
     await page.waitForTimeout(600);
     const widths = await page.evaluate(() => ({

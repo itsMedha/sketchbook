@@ -1,7 +1,7 @@
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { images } from '../../content/book';
-import { contentSpreadAt, normaliseSpread } from '../../content/derive';
+import { contentSpreadAt, isDrawing, normaliseSpread } from '../../content/derive';
 import type { Book, Spread } from '../../content/types';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useBook } from '../../state/useBook';
@@ -31,18 +31,27 @@ export function Lightbox() {
   return <AnimatePresence>{overlay === 'lightbox' && <LightboxPanel key="lightbox" />}</AnimatePresence>;
 }
 
-/** What to show: the whole wide image for full-bleed, otherwise the page(s) with art, side by side. */
-function artFor(book: Book, spread: Spread): { srcs: string[]; alt: string; aspect: number } | null {
+/**
+ * What to show: the whole wide image for full-bleed, otherwise the page(s) with drawings on them, side by
+ * side (plain paper pages are left out). A single drawing drawn sideways is turned upright here only.
+ */
+function artFor(
+  book: Book,
+  spread: Spread,
+): { srcs: string[]; alt: string; aspect: number; rotate: number } | null {
   if (spread.layout === 'full-bleed' && spread.image) {
-    return { srcs: [spread.image.src], alt: spread.image.alt, aspect: 2 * book.aspectRatio };
+    return { srcs: [spread.image.src], alt: spread.image.alt, aspect: 2 * book.aspectRatio, rotate: 0 };
   }
   const { left, right } = normaliseSpread(spread);
-  const art = [left, right].flatMap((p) => (p.kind === 'art' ? [p] : []));
+  const art = [left, right].filter(isDrawing);
   if (art.length === 0) return null;
+  const rotate = art.length === 1 ? (art[0]?.uprightRotationDeg ?? 0) % 360 : 0;
+  const quarter = rotate === 90 || rotate === 270;
   return {
     srcs: art.map((p) => p.src),
     alt: art.map((p) => p.alt).join(' / '),
-    aspect: art.length * book.aspectRatio,
+    aspect: quarter ? 1 / book.aspectRatio : art.length * book.aspectRatio,
+    rotate,
   };
 }
 
@@ -223,7 +232,18 @@ function LightboxPanel() {
                 src={largest(src)}
                 alt={i === 0 ? art.alt : ''}
                 draggable={false}
-                style={{ backgroundColor: images[src]?.dominant }}
+                data-rotate={art.rotate || undefined}
+                style={{
+                  backgroundColor: images[src]?.dominant,
+                  // Drawn sideways: the box is upright, so the image takes the swapped size and turns to fill it.
+                  ...(art.rotate
+                    ? {
+                        width: art.rotate % 180 ? fit.height : fit.width,
+                        height: art.rotate % 180 ? fit.width : fit.height,
+                        transform: `translate(-50%, -50%) rotate(${art.rotate}deg)`,
+                      }
+                    : {}),
+                }}
               />
             ))}
           </motion.div>

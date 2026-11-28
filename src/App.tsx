@@ -6,7 +6,6 @@ import { GridView } from './components/GridView/GridView';
 import { Lightbox } from './components/Lightbox/Lightbox';
 import { LiveAnnouncer } from './components/LiveAnnouncer/LiveAnnouncer';
 import { MobileCard } from './components/MobileCard/MobileCard';
-import { DateLine } from './components/Margins/DateLine';
 import { LeftMargin, RightMargin } from './components/Margins/Margins';
 import { MarginsProvider } from './components/Margins/MarginsProvider';
 import { NoteArrows } from './components/Margins/NoteArrows';
@@ -74,7 +73,6 @@ export default function App({ initialView }: { initialView?: number }) {
               right={<RightMargin />}
               centre={
                 <>
-                  <DateLine />
                   <ClosedBook>
                     <Book pageW={pageW} pageH={pageH} />
                   </ClosedBook>

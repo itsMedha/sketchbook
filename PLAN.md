@@ -142,7 +142,7 @@ export default {
   title: 'head in the clouds',
   volume: 'vol. 01',
   years: '2025–26',
-  aspectRatio: 0.707,
+  aspectRatio: 0.66,     // real pages are 1188 × 1800; the binding is stitched (no spiral)
   cover: { front: 'cover', back: 'back-cover', bandColor: '#1f2a44' },
   paper: 'paper-blank',
   intro: { left: ['vol. 01', '2025–26', '48 pages'], right: 'small blue sketchbook. went everywhere with me.' },

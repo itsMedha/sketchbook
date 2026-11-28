@@ -98,7 +98,7 @@ function GridPanel() {
         {book.spreads.map((spread, i) => {
           const view = i + 1;
           const thumb = spreadThumb(book, spread);
-          const name = [`Spread ${view}`, spread.date, spread.label?.title].filter(Boolean).join(', ');
+          const name = [`Spread ${view}`, spread.label?.title].filter(Boolean).join(', ');
           return (
             <li key={spread.id} className={styles.item}>
               <button
@@ -121,7 +121,7 @@ function GridPanel() {
                 </span>
               </button>
               <span className={styles.date} aria-hidden>
-                {spread.date ?? ' '}
+                {spread.label?.title ?? ' '}
               </span>
             </li>
           );

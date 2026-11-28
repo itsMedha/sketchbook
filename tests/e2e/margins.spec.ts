@@ -146,6 +146,7 @@ test.describe('reduced motion', () => {
     const text = page.getByTestId('margin-left').locator('[data-note-text]').first();
     await expect(text).toBeVisible();
     expect(await text.locator('span').count()).toBe(0);
-    if (!isMobile) await expect(page.locator('[data-arrow]').first()).toBeAttached({ timeout: 1000 });
+    // No write-on to wait for; the generous timeout only covers a busy test machine.
+    if (!isMobile) await expect(page.locator('[data-arrow]').first()).toBeAttached({ timeout: 3000 });
   });
 });

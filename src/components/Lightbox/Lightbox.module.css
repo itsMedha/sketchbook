@@ -25,6 +25,7 @@
 }
 
 .art {
+  position: relative;
   display: flex;
   box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.8);
 }
@@ -67,4 +68,13 @@
 
 .button:hover {
   border-color: var(--desk-ink);
+}
+
+/* A drawing drawn sideways, shown upright (only here; the book keeps the page as it is). */
+.art img[data-rotate] {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  flex: none;
+  max-width: none;
 }

@@ -1,10 +1,11 @@
-import { contentSpreadAt, deriveLeaves, spreadCount } from './derive';
+import { contentSpreadAt, deriveLeaves, isDrawing, spreadCount } from './derive';
 import type { Book, Leaf, LeafFace } from './types';
 
 /**
  * Single-page mode (PLAN.md 10): the book as a list of single pages, one shown at a time.
  * - cover, then each spread's pages, then the back cover
- * - blank left pages are skipped (nobody lands on an empty screen); so is a blank inside-back page
+ * - blank left pages are skipped (nobody lands on an empty screen), including real paper pages with no
+ *   drawing (alt ''); so is a blank inside-back page
  * - a full-bleed spread becomes one page showing the whole wide image
  *
  * The book machine runs over these pages exactly as it runs over spreads: page m is leaf m's front, and
@@ -31,7 +32,7 @@ export function mobilePages(book: Book): MobilePage[] {
     }
     const left = leaves[v - 1]?.back;
     const right = leaves[v]?.front;
-    if (left && left.kind !== 'blank') pages.push({ face: left, spreadView: v });
+    if (left && (isDrawing(left) || left.kind === 'cover')) pages.push({ face: left, spreadView: v });
     // An authored spread keeps its right page even when blank; the extra inside-back view drops it.
     if (right && (right.kind !== 'blank' || spread)) pages.push({ face: right, spreadView: v });
   }

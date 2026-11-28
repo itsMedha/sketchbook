@@ -1,0 +1,129 @@
+[
+ {
+  "file": "01-cat-and-fish.png",
+  "source": "sky-blue stitched",
+  "layout": "single",
+  "drawnSideways": true,
+  "uprightRotationDeg": 90,
+  "left": "01-cat-and-fish-left.png"
+ },
+ {
+  "file": "02-sleeping-braids.png",
+  "source": "sky-blue stitched",
+  "layout": "single",
+  "drawnSideways": true,
+  "uprightRotationDeg": 90,
+  "left": "02-sleeping-braids-left.png"
+ },
+ {
+  "file": "03-koi-portrait.png",
+  "source": "sky-blue stitched",
+  "layout": "single",
+  "drawnSideways": true,
+  "uprightRotationDeg": 90,
+  "left": "03-koi-portrait-left.png"
+ },
+ {
+  "file": "04-otter-and-flower.png",
+  "source": "sky-blue stitched",
+  "layout": "full-bleed",
+  "drawnSideways": false,
+  "uprightRotationDeg": 0
+ },
+ {
+  "file": "05-modernisation-girl.png",
+  "source": "spiral",
+  "layout": "single",
+  "drawnSideways": false,
+  "uprightRotationDeg": 0,
+  "left": "05-modernisation-girl-left.png"
+ },
+ {
+  "file": "06-golden-hair.png",
+  "source": "spiral",
+  "layout": "single",
+  "drawnSideways": false,
+  "uprightRotationDeg": 0,
+  "left": "06-golden-hair-left.png"
+ },
+ {
+  "file": "07-shadow-creature.png",
+  "source": "spiral",
+  "layout": "single",
+  "drawnSideways": false,
+  "uprightRotationDeg": 0,
+  "left": "07-shadow-creature-left.png"
+ },
+ {
+  "file": "08-spider-girl.png",
+  "source": "spiral",
+  "layout": "single",
+  "drawnSideways": false,
+  "uprightRotationDeg": 0,
+  "left": "08-spider-girl-left.png"
+ },
+ {
+  "file": "09-face-in-the-hill.png",
+  "source": "spiral",
+  "layout": "single",
+  "drawnSideways": false,
+  "uprightRotationDeg": 0,
+  "left": "09-face-in-the-hill-left.png"
+ },
+ {
+  "file": "10-archer-dancer.png",
+  "source": "spiral",
+  "layout": "single",
+  "drawnSideways": false,
+  "uprightRotationDeg": 0,
+  "left": "10-archer-dancer-left.png"
+ },
+ {
+  "file": "11-globe-and-suitcase.png",
+  "source": "spiral",
+  "layout": "single",
+  "drawnSideways": false,
+  "uprightRotationDeg": 0,
+  "left": "11-globe-and-suitcase-left.png"
+ },
+ {
+  "file": "12-save-your-tears.png",
+  "source": "spiral",
+  "layout": "single",
+  "drawnSideways": false,
+  "uprightRotationDeg": 0,
+  "left": "12-save-your-tears-left.png"
+ },
+ {
+  "file": "13-a-dreamer.png",
+  "source": "spiral",
+  "layout": "single",
+  "drawnSideways": false,
+  "uprightRotationDeg": 0,
+  "left": "13-a-dreamer-left.png"
+ },
+ {
+  "file": "14-rain-garden.png",
+  "source": "spiral",
+  "layout": "single",
+  "drawnSideways": false,
+  "uprightRotationDeg": 0,
+  "left": "14-rain-garden-left.png"
+ },
+ {
+  "file": "15-pencil-curls.png",
+  "source": "spiral",
+  "layout": "single",
+  "drawnSideways": false,
+  "uprightRotationDeg": 0,
+  "left": "15-pencil-curls-left.png"
+ },
+ {
+  "file": "16-red-and-black.png",
+  "source": "spiral",
+  "layout": "single",
+  "drawnSideways": false,
+  "uprightRotationDeg": 0,
+  "left": "16-red-and-black-left.png"
+ }
+]
