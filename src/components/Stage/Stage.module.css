@@ -1,0 +1,6 @@
+.stage {
+  position: relative;
+  min-height: 100%;
+  background: var(--desk);
+  color: var(--desk-ink);
+}

@@ -1,0 +1,19 @@
+:root {
+  /* desk */
+  --desk: #1c2033; /* deep navy, like the inspo */
+  --desk-ink: #efe9dc; /* cream text on the desk */
+  --desk-ink-muted: #a9a6b8;
+  /* book */
+  --cover-sky: #8fb8de; /* fallback; real cover is the photo */
+  --paper: #f3eee3; /* fallback; real paper is paper-blank.png */
+  --page-radius: 3px 10px 10px 3px;
+  /* type */
+  --font-title: 'Instrument Serif', serif; /* italic for titles */
+  --font-hand: 'Caveat', cursive; /* notes, dates */
+  --font-mono: 'Space Mono', monospace; /* labels, page pill */
+  /* motion */
+  --flip-ms: 750ms;
+  --ease-page: cubic-bezier(0.645, 0.045, 0.355, 1);
+  --cover-ms: 1100ms;
+  --panel-ms: 320ms;
+}

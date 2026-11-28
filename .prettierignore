@@ -1,0 +1,11 @@
+dist
+public/pages
+src/generated
+content/raw
+content/placeholders
+playwright-report
+test-results
+package-lock.json
+PLAN.md
+*.md
+.claude/

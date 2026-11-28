@@ -1,0 +1,9 @@
+node_modules/
+dist/
+public/pages/
+src/generated/
+.claude/settings.local.json
+.DS_Store
+content/placeholders/
+playwright-report/
+test-results/
