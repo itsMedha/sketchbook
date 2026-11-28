@@ -36,6 +36,9 @@ const FALLBACK_MS: Record<MsToken, number> = {
   '--float-ms': 6000,
   '--band-open-delay-ms': 250,
   '--hint-delay-ms': 2000,
+  '--writeon-char-ms': 16,
+  '--margin-out-ms': 150,
+  '--arrow-draw-ms': 500,
 };
 const FALLBACK_EASE: CubicBezier = [0.645, 0.045, 0.355, 1];
 
@@ -46,7 +49,10 @@ export type MsToken =
   | '--panel-ms'
   | '--float-ms'
   | '--band-open-delay-ms'
-  | '--hint-delay-ms';
+  | '--hint-delay-ms'
+  | '--writeon-char-ms'
+  | '--margin-out-ms'
+  | '--arrow-draw-ms';
 
 export function readMs(name: MsToken): number {
   return parseMs(readVar(name)) ?? FALLBACK_MS[name];

@@ -27,4 +27,7 @@
   --band-open-delay-ms: 250ms; /* band snapped off → cover starts opening */
   --hint-delay-ms: 2s; /* idle time before "pull the band to open" appears */
   --panel-ms: 320ms;
+  --writeon-char-ms: 16ms; /* stagger between characters of a note */
+  --margin-out-ms: 150ms; /* old margin content fading out when a flip starts */
+  --arrow-draw-ms: 500ms; /* note arrow drawing itself in */
 }

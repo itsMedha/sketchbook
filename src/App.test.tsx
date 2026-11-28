@@ -10,10 +10,12 @@ import { installMatchMedia } from './test/matchMedia';
 beforeAll(() => {
   installMatchMedia(true);
   document.documentElement.style.setProperty('--panel-ms', '1ms');
+  document.documentElement.style.setProperty('--margin-out-ms', '1ms');
   document.documentElement.style.setProperty('--band-open-delay-ms', '0ms');
 });
 afterAll(() => {
   document.documentElement.style.removeProperty('--panel-ms');
+  document.documentElement.style.removeProperty('--margin-out-ms');
   document.documentElement.style.removeProperty('--band-open-delay-ms');
 });
 
@@ -53,7 +55,7 @@ describe('App (book at rest)', () => {
       expect(bookEl()).toHaveAttribute('data-view', String(view));
     }
     expect(pill()).toBe('back cover');
-    expect(screen.getByTestId('margin-left')).toHaveTextContent(book.outro.message);
+    await waitFor(() => expect(screen.getByTestId('margin-left')).toHaveTextContent(book.outro.message));
     expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
 
     for (let view = openCount; view >= 0; view--) {
@@ -69,9 +71,11 @@ describe('App (book at rest)', () => {
     const first = book.spreads[0];
     expect(pill()).toBe(`page 1 of ${openCount}`);
     expect(screen.getByTestId('date-line')).toHaveTextContent(first?.date ?? '');
-    if (first?.notes?.drawing) expect(screen.getByText(first.notes.drawing)).toBeInTheDocument();
+    if (first?.notes?.drawing) expect(await screen.findByText(first.notes.drawing)).toBeInTheDocument();
     if (first?.label)
-      expect(within(screen.getByTestId('gallery-label')).getByText(first.label.title)).toBeInTheDocument();
+      expect(
+        within(await screen.findByTestId('gallery-label')).getByText(first.label.title),
+      ).toBeInTheDocument();
   });
 
   it('splits a full-bleed image across facing pages and dims the margins', () => {

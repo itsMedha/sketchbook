@@ -1,0 +1,23 @@
+/*
+ * Arrows cross both the navy desk and the cream paper. Difference blending keeps one stroke readable on
+ * both: cream minus navy stays light on the desk, cream minus cream paper comes out near-black, like pencil.
+ */
+.overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 5;
+  mix-blend-mode: difference;
+}
+
+.stroke {
+  fill: none;
+  stroke: var(--desk-ink);
+  stroke-width: 1.7;
+  stroke-opacity: 0.8; /* softer, closer to graphite on the paper */
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

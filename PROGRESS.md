@@ -6,7 +6,7 @@
 | 1: Static book and layout | ✅ done | 69 unit + 10 e2e (desktop + mobile) green. CLS < 0.02 with images slowed down. JS 52 KB gzipped |
 | 2: The flip | ✅ done | 100 unit + 19 e2e green (no wrong page on any frame while hammering flips). 60fps and feel checked by hand |
 | 3: Cover, band, open/close | ✅ done | 110 unit + 30 e2e green, incl. the full journey band → open → back cover → front cover, keyboard band removal and reduced motion |
-| 4: Living margins | ⬜ not started | |
+| 4: Living margins | ✅ done | 129 unit + 39 e2e green. Margins clear as a flip starts and fill in only once it lands; arrow tips land within 2px of the target at 1100, 1440 and 1920 wide, and after a resize |
 | 5: Navigation and extras | ⬜ not started | |
 | 6: Mobile, a11y, reduced motion | ⬜ not started | |
 | 7: Polish and launch | ⬜ not started | |
@@ -15,6 +15,11 @@ Status key: ⬜ not started · 🟡 in progress · ✅ done
 
 ## Decisions log
 <!-- One line per decision that changes PLAN.md, newest first. e.g. "2026-12-02: band threshold 70px → 55px, felt too stiff on trackpad" -->
+- 2026-11-28: arrows end on the page at (x%, y%) as §9.4 says (agreed exception to the "nothing on top of page images" rule: a thin line, no text or stickers). Drawn with `mix-blend-mode: difference` so one stroke reads cream on the desk and pencil-dark on the paper.
+- 2026-11-28: margins show the *settled* view: empty while a click/key/jump flip runs (old content out in 150ms), new content once it lands. During a drag the old notes stay until it lands, so a cancelled drag doesn't rewrite them. Jumps and queued flips stay empty until the final spread.
+- 2026-11-28: write-on groups letters per word so lines only wrap between words; screen readers get the full note at once. Each letter fades up over 120ms. Arrows draw after the last letter, from 10px right of their note.
+- 2026-11-28: arrow jitter is seeded by spread id + note + side, so an arrow keeps its shape across redraws and resizes.
+- 2026-11-28: new tokens `--writeon-char-ms: 16ms`, `--margin-out-ms: 150ms`, `--arrow-draw-ms: 500ms`.
 - 2026-11-28: band snap order: fly-off animation → 250ms pause → `BAND_REMOVED` and `OPEN` together. (Removing first unmounted the band and cancelled its own open timer.) Same result on screen.
 - 2026-11-28: the band follows 65% of the pointer (rubbery), snaps when the band itself is >70px out, and flies off the way it was pulled (spec said +300 / 25deg; a leftward pull mirrors that). Its ends stay roughly anchored and the middle bows, so it reads as a stretched band, not a sliding strip.
 - 2026-11-28: a plain click on the band, Enter/Space on it, the Next button or → all remove the band. Clicking the cover with the band on does nothing (the hint is there). Once off, the band stays off, even after closing the book again.
@@ -46,6 +51,8 @@ Status key: ⬜ not started · 🟡 in progress · ✅ done
 
 ## Known issues / follow-ups
 <!-- Bugs or ideas found along the way that aren't part of the current phase -->
+- Phase 4 feel to try by hand: the arrow on spread 1 crosses the whole open spread to reach the right page and is fairly prominent; maybe a lighter stroke, or arrows only to the near page. Three notes take ~2s to write on before the arrow draws.
+- Motion reads `prefers-reduced-motion` once per test module, so reduced-motion component tests live in their own files (e.g. `MarginNotes.reduced.test.tsx`).
 - Phase 3 feel to try by hand: band resistance (65%) and the 70px snap on a trackpad; the 1100ms cover; whether 4deg tilt plus the bob is too much together.
 - No `band-snap.mp3` / `cover-open.mp3` yet, so no sound (Phase 5/7).
 - Phase 2 feel check by hand: corner peek is a whole-page 12° lift (as specced) and reads as subtle. Might want a bigger angle or a real corner curl.
