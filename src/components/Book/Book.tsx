@@ -1,13 +1,15 @@
-import { useRef } from 'react';
+import { useReducedMotion } from 'motion/react';
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useFlipController } from '../../hooks/useFlipController';
 import { useKeyboard } from '../../hooks/useKeyboard';
-import { useUi } from '../../ui/uiContext';
-import { ElasticBand } from '../Cover/ElasticBand';
-import { flipTarget } from '../../state/bookMachine';
+import { flipTarget, lastView } from '../../state/bookMachine';
 import { useBook } from '../../state/useBook';
 import { bookShift, viewKind } from '../../state/view';
+import { useUi } from '../../ui/uiContext';
+import { ElasticBand } from '../Cover/ElasticBand';
 import styles from './Book.module.css';
 import { CastShadow } from './CastShadow';
+import { CrossfadeGhost, type Ghost } from './CrossfadeGhost';
 import { HitZones } from './HitZones';
 import { Leaf } from './Leaf';
 import { SpineShade } from './SpineShade';
@@ -19,22 +21,63 @@ interface BookProps {
 }
 
 export function Book({ pageW, pageH }: BookProps) {
-  const { book, leaves, state } = useBook();
+  const { book, leaves, state, dispatch, mode, toSpread } = useBook();
+  const single = mode === 'single';
   const ref = useRef<HTMLElement>(null);
   const { angle, liveLeaf, zoneHandlers, next, prev, canNext, canPrev } = useFlipController(ref);
-  const { overlay } = useUi();
-  useKeyboard(overlay ? {} : { ArrowRight: () => canNext && next(), ArrowLeft: () => canPrev && prev() });
+  const { overlay, openOverlay } = useUi();
+  const reduced = useReducedMotion() ?? false;
+
+  useKeyboard(
+    overlay
+      ? {}
+      : {
+          ArrowRight: () => canNext && next(),
+          ArrowLeft: () => canPrev && prev(),
+          // Home / End: the front and back covers (PLAN.md 11).
+          Home: () => {
+            if (state.bandOff) dispatch({ type: 'JUMP', to: 0 });
+          },
+          End: () => {
+            if (!state.bandOff) dispatch({ type: 'BAND_REMOVED' });
+            dispatch({ type: 'JUMP', to: lastView(state) });
+          },
+        },
+  );
 
   const view = state.spread;
   const kind = viewKind(view, state.openCount);
   // Re-centre along with a click/key flip that opens or closes the book. A drag re-centres once it lands.
+  // A single page never shifts.
   const shiftView = state.flip && state.flip.source !== 'drag' ? flipTarget(state) : view;
   const shiftKind = viewKind(shiftView, state.openCount);
+  const shift = single ? 0 : bookShift(shiftView, state.openCount);
   const n = leaves.length;
   const coverAlts = {
     front: `${book.title}, front cover`,
     back: `${book.title}, back cover`,
   };
+
+  // Reduced motion: no turning. The book lands at once and a snapshot of the old pages fades out on top.
+  const [ghost, setGhost] = useState<Ghost | null>(null);
+  useLayoutEffect(() => {
+    const flip = state.flip;
+    if (!reduced || !flip || flip.source === 'drag') return;
+    const v = state.spread;
+    setGhost({
+      id: `${v}-${flip.dir}-${Date.now()}`,
+      left: single ? null : (leaves[v - 1]?.back ?? null),
+      right: leaves[v]?.front ?? null,
+      shift: single ? 0 : bookShift(v, state.openCount),
+    });
+    // Only when a flip starts; the snapshot uses the view it started from.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.flip]);
+
+  let shadow = 'both';
+  if (single) shadow = 'single';
+  else if (shiftKind === 'closed-front') shadow = 'right';
+  else if (shiftKind === 'closed-back') shadow = 'left';
 
   return (
     <section
@@ -42,15 +85,26 @@ export function Book({ pageW, pageH }: BookProps) {
       className={styles.book}
       aria-roledescription="book"
       aria-label={`${book.title}, ${book.volume}`}
+      data-mode={mode}
       data-view={view}
+      data-spread={toSpread(view)}
       data-kind={kind}
       data-flipping={state.flip ? state.flip.source : undefined}
-      data-shadow={shiftKind === 'closed-front' ? 'right' : shiftKind === 'closed-back' ? 'left' : 'both'}
-      style={{ transform: `translateX(calc(${bookShift(shiftView, state.openCount)} * var(--page-w)))` }}
+      data-shadow={shadow}
+      style={
+        {
+          transform: `translateX(calc(${shift} * var(--page-w)))`,
+          '--leaf-left': single ? '0px' : '50%',
+        } as CSSProperties
+      }
+      onTouchStart={(e) => {
+        // Pinch on a page (phones) opens the zoomable lightbox.
+        if (single && e.touches.length >= 2 && kind === 'open' && !overlay) openOverlay('lightbox');
+      }}
     >
       <div className={`${styles.shadow} ${styles.shadowLeft}`} aria-hidden />
       <div className={`${styles.shadow} ${styles.shadowRight}`} aria-hidden />
-      <StackEdges side="left" pagesOnSide={view} totalPages={n} />
+      {!single && <StackEdges side="left" pagesOnSide={view} totalPages={n} />}
       <StackEdges side="right" pagesOnSide={n - view} totalPages={n} />
       <div className={styles.leaves}>
         {leaves.map((leaf) => (
@@ -66,10 +120,27 @@ export function Book({ pageW, pageH }: BookProps) {
             live={leaf.index === liveLeaf}
           />
         ))}
-        {liveLeaf !== null && <CastShadow angle={angle} zIndex={n + 9} />}
+        {liveLeaf !== null && <CastShadow angle={angle} zIndex={n + 9} single={single} />}
+        {ghost && (
+          <CrossfadeGhost
+            key={ghost.id}
+            ghost={ghost}
+            offset={ghost.shift - shift}
+            paper={book.paper}
+            coverAlts={coverAlts}
+            pageW={pageW}
+            zIndex={n + 20}
+            onDone={() => setGhost(null)}
+          />
+        )}
       </div>
-      {kind === 'open' && <SpineShade />}
-      <HitZones zoneHandlers={zoneHandlers} canPrev={canPrev} canNext={canNext && state.bandOff} />
+      {kind === 'open' && !single && <SpineShade />}
+      <HitZones
+        zoneHandlers={zoneHandlers}
+        canPrev={canPrev}
+        canNext={canNext && state.bandOff}
+        single={single}
+      />
       {view === 0 && !state.bandOff && <ElasticBand pageH={pageH} />}
     </section>
   );

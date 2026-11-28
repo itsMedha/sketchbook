@@ -47,3 +47,21 @@
 .zone[data-enabled] .strip:active {
   cursor: grabbing;
 }
+
+/* Single page: tap the left half to go back, the right half to go forward; swipe anywhere. */
+.zone[data-single] {
+  width: calc(var(--page-w) / 2);
+}
+
+.left[data-single] {
+  right: auto;
+  left: 0;
+}
+
+.right[data-single] {
+  left: calc(var(--page-w) / 2);
+}
+
+.zone[data-single] .strip {
+  display: none;
+}

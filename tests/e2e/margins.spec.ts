@@ -37,7 +37,8 @@ async function arrowTips(page: Page) {
   });
 }
 
-test('margins clear as a flip starts and only fill in once it lands', async ({ page }) => {
+test('margins clear as a flip starts and only fill in once it lands', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'phones show the MobileCard instead (mobile.spec)');
   await openAt(page, 1);
   const left = page.getByTestId('margin-left');
   await expect(left.locator('[data-note]').first()).toBeVisible();
@@ -125,11 +126,11 @@ test('arrows follow the page when the window is resized', async ({ page, isMobil
   expect(Math.hypot((after?.x ?? 0) - expected.x, (after?.y ?? 0) - expected.y)).toBeLessThan(2);
 });
 
-test('no arrows on the stacked phone layout', async ({ page, isMobile }) => {
+test('no arrows on phones: the notes are on the card instead', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phone only');
   const spread = arrowSpreads[0];
-  await openAt(page, spread?.view ?? 1);
-  await expect(page.getByTestId('margin-left').locator('[data-note]').first()).toBeVisible();
+  await page.goto(`./#/p/${spread?.view ?? 1}`);
+  await expect(page.getByTestId('mobile-card').locator('[data-note]').first()).toBeVisible();
   await page.waitForTimeout(1500);
   await expect(page.locator('[data-arrow]')).toHaveCount(0);
 });
@@ -138,6 +139,7 @@ test.describe('reduced motion', () => {
   test.use({ reducedMotion: 'reduce' });
 
   test('notes and arrows appear at once after the flip', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'phones show the MobileCard instead (mobile.spec)');
     const spread = arrowSpreads[0];
     await openAt(page, spread?.view ?? 1);
     // No per-letter spans: the note is plain text straight away.

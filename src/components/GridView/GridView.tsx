@@ -35,12 +35,12 @@ function Thumb({ name, alt = '' }: { name: string; alt?: string }) {
 }
 
 function GridPanel() {
-  const { book, state } = useBook();
+  const { book, state, toSpread } = useBook();
   const { closeOverlay } = useUi();
   const navigate = useNavigate();
   const reduced = useReducedMotion() ?? false;
   const panel = useRef<HTMLDivElement>(null);
-  const current = flipTarget(state);
+  const current = toSpread(flipTarget(state));
   const fadeS = readMs('--panel-ms') / 1000;
 
   useFocusTrap(panel, {

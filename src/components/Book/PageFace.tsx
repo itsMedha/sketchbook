@@ -37,25 +37,39 @@ export function PageFace({
   hidden,
   children,
 }: PageFaceProps) {
+  // Single-page mode: a leaf's back is never seen; the page turns away and is gone.
+  if (face.kind === 'none') return null;
   const src = face.kind === 'blank' ? paper : face.src;
-  const alt = face.kind === 'art' ? face.alt : face.kind === 'cover' ? coverAlt : '';
+  const alt = face.kind === 'art' || face.kind === 'wide' ? face.alt : face.kind === 'cover' ? coverAlt : '';
   const half = face.kind === 'art' ? face.half : undefined;
+  const wide = face.kind === 'wide';
   const meta = images[src];
 
-  const className = [styles.face, styles[side], face.kind === 'cover' && styles.cover]
+  const className = [
+    styles.face,
+    styles[side],
+    face.kind === 'cover' && styles.cover,
+    wide && styles.wideFace,
+  ]
     .filter(Boolean)
     .join(' ');
 
   return (
     <div
       className={className}
-      style={meta ? { backgroundColor: meta.dominant } : undefined}
+      style={meta && !wide ? { backgroundColor: meta.dominant } : undefined}
       aria-hidden={hidden || undefined}
       data-face={face.kind}
     >
       {showImage && meta && (
         <img
-          className={half ? `${styles.img} ${styles[`half-${half}`]}` : styles.img}
+          className={
+            half
+              ? `${styles.img} ${styles[`half-${half}`]}`
+              : wide
+                ? `${styles.img} ${styles.wide}`
+                : styles.img
+          }
           src={`${BASE}${meta.srcset.at(-1)?.src ?? ''}`}
           srcSet={meta.srcset.map((s) => `${BASE}${s.src} ${s.width}w`).join(', ')}
           sizes={`${half ? pageW * 2 : pageW}px`}
@@ -65,6 +79,8 @@ export function PageFace({
           // React 18 only passes the lowercase attribute through.
           {...{ fetchpriority: highPriority ? 'high' : 'auto' }}
           draggable={false}
+          // A wide page sizes itself by width; reserve its height before it loads so nothing shifts.
+          style={wide ? { aspectRatio: `${meta.w} / ${meta.h}` } : undefined}
         />
       )}
       {children}

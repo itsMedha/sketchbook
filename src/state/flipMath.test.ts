@@ -47,6 +47,13 @@ describe('angleFromPointer', () => {
     expect(angleFromPointer(spine - pageW - 100, spine, pageW)).toBe(-180);
   });
 
+  it('maps a single page from its right edge (0) to its hinge on the left (-180)', () => {
+    const left = 20;
+    expect(angleFromPointer(left + pageW, left, pageW, 1)).toBeCloseTo(0);
+    expect(angleFromPointer(left + pageW / 2, left, pageW, 1)).toBe(-90);
+    expect(angleFromPointer(left, left, pageW, 1)).toBe(-180);
+  });
+
   it('is safe with a zero-width page', () => {
     expect(angleFromPointer(10, 0, 0)).toBe(0);
   });
@@ -131,6 +138,15 @@ describe('velocityFromSamples', () => {
     ];
     // Last 80ms: from t=150 to t=200 → 50px in 50ms = 1000px/s
     expect(velocityFromSamples(samples)).toBeCloseTo(1000);
+  });
+
+  it('uses the previous sample when events are sparse', () => {
+    const samples = [
+      { x: 0, t: 0 },
+      { x: -120, t: 200 },
+    ];
+    // Nothing else within 80ms of the last sample: 120px over 200ms = -600px/s, not 0.
+    expect(velocityFromSamples(samples)).toBeCloseTo(-600);
   });
 
   it('is zero with fewer than two samples', () => {

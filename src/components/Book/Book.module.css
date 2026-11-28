@@ -32,11 +32,17 @@
 }
 
 .shadowRight {
-  left: 50%;
+  left: var(--leaf-left, 50%);
   border-radius: var(--page-radius);
 }
 
+.book[data-shadow='single'] .shadowLeft,
 .book[data-shadow='right'] .shadowLeft,
 .book[data-shadow='left'] .shadowRight {
   opacity: 0;
+}
+
+/* Single-page mode (phones): the book is one page wide, hinged on its left edge. */
+.book[data-mode='single'] {
+  width: var(--page-w);
 }

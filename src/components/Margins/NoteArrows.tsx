@@ -19,7 +19,7 @@ const GAP = 10;
  * themselves in once the notes have finished writing on.
  */
 export function NoteArrows() {
-  const { book, state } = useBook();
+  const { book, spreadOpenCount } = useBook();
   const view = useSettledView();
   const { doneKey } = useMargins();
   const desktop = useMediaQuery('(min-width: 1000px)');
@@ -27,7 +27,7 @@ export function NoteArrows() {
   const svgRef = useRef<SVGSVGElement>(null);
   const [shapes, setShapes] = useState<(ArrowShape & { id: string })[]>([]);
 
-  const open = view !== null && viewKind(view, state.openCount) === 'open';
+  const open = view !== null && viewKind(view, spreadOpenCount) === 'open';
   const spread = open ? contentSpreadAt(book, view) : undefined;
   const arrows = spread?.arrows;
   const ready = desktop && open && !!arrows?.length && doneKey === settledKey(view);

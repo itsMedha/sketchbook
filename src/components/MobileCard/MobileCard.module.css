@@ -1,0 +1,136 @@
+.slot {
+  width: calc(var(--page-w));
+  max-width: 100%;
+}
+
+.wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  perspective: 1200px;
+}
+
+.turn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+/* Both faces share one grid cell, so the card is as tall as its taller side. */
+.card {
+  display: grid;
+  width: 100%;
+  transform-style: preserve-3d;
+}
+
+.face {
+  grid-area: 1 / 1;
+  padding: 16px 18px;
+  border: 1px solid color-mix(in srgb, var(--desk-ink) 45%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--desk) 85%, var(--desk-ink));
+  backface-visibility: hidden;
+  text-align: left;
+}
+
+.back {
+  transform: rotateY(180deg);
+}
+
+/* Reduced motion: no 3D; the faces sit flat and crossfade. */
+.face[data-reduced] {
+  transform: none;
+}
+
+/* The label inside the card loses its own frame. */
+.face > [data-testid='gallery-label'] {
+  max-width: none;
+  padding: 0;
+  border: 0;
+}
+
+.hint {
+  margin: 0;
+  padding: 6px 10px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--desk-ink-muted);
+}
+
+.notes {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notes li {
+  display: grid;
+  gap: 2px;
+}
+
+.noteLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--desk-ink-muted);
+}
+
+.noteText {
+  font-family: var(--font-hand);
+  font-size: 22px;
+  line-height: 1.15;
+}
+
+.intro {
+  display: grid;
+  gap: 8px;
+}
+
+.introText {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.introMeta {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--desk-ink-muted);
+}
+
+.outro {
+  margin: 0;
+  font-family: var(--font-title);
+  font-style: italic;
+  font-size: 26px;
+}
+
+.links {
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.links a {
+  color: var(--desk-ink);
+  text-underline-offset: 3px;
+}

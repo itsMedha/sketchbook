@@ -13,6 +13,7 @@ export function PrevNext({ position }: { position: 'prev' | 'next' }) {
         type="button"
         className={styles.button}
         aria-label="Previous page"
+        data-nav="prev"
         disabled={!canPrev}
         onClick={prev}
       >
@@ -26,6 +27,7 @@ export function PrevNext({ position }: { position: 'prev' | 'next' }) {
       type="button"
       className={styles.button}
       aria-label={state.spread === 0 ? 'Open the book' : 'Next page'}
+      data-nav="next"
       disabled={!canNext}
       onClick={next}
     >

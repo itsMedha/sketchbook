@@ -44,10 +44,13 @@ export function ElasticBand({ pageH }: { pageH: number }) {
     if (snapping) return;
     setSnapping(true);
     play('band');
+    // Removed from the keyboard? Then focus moves on to the Next button instead of being lost with the band.
+    const hadFocus = (document.activeElement as HTMLElement | null)?.dataset.testid === 'elastic-band';
     // The band unmounts as soon as it's removed, so wait out the pause while it's still here (invisible),
     // then remove it and open in one go.
     const done = () => {
       timer.current = setTimeout(() => {
+        if (hadFocus) document.querySelector<HTMLElement>('[data-nav="next"]')?.focus();
         dispatch({ type: 'BAND_REMOVED' });
         dispatch({ type: 'OPEN' });
       }, readMs('--band-open-delay-ms'));
@@ -93,7 +96,7 @@ export function ElasticBand({ pageH }: { pageH: number }) {
         scaleY,
         height,
         top: -WRAP,
-        left: `calc(50% + 0.78 * var(--page-w) - ${cx}px)`,
+        left: `calc(var(--leaf-left, 50%) + 0.78 * var(--page-w) - ${cx}px)`,
       }}
       drag={snapping ? false : 'x'}
       dragConstraints={{ left: 0, right: 0 }}

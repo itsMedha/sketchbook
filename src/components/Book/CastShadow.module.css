@@ -8,7 +8,7 @@
 
 /* Darkest just past the turning page's edge, fading out across the page beneath. */
 .right {
-  left: 50%;
+  left: var(--leaf-left, 50%);
   transform-origin: left center;
   background: linear-gradient(to right, rgb(0 0 0 / 0.2) 0%, rgb(0 0 0 / 1) 80%, rgb(0 0 0 / 0) 100%);
   border-radius: 0 10px 10px 0;

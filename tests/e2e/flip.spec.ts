@@ -70,7 +70,11 @@ async function stopWrongPageWatch(page: Page): Promise<string[]> {
   });
 }
 
-test('fast flipping both ways never shows a wrong page and lands on the right spread', async ({ page }) => {
+test('fast flipping both ways never shows a wrong page and lands on the right spread', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'two-page layout; single pages are covered in mobile.spec');
   await openAt(page, 3);
   await startWrongPageWatch(page);
 
@@ -159,7 +163,8 @@ test('hovering the bottom corner lifts the page, leaving lays it back down', asy
   await expect(book(page)).toHaveAttribute('data-view', '2');
 });
 
-test('stack edges follow the pages on each side', async ({ page }) => {
+test('stack edges follow the pages on each side', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'two-page layout; single pages are covered in mobile.spec');
   await openAt(page, 1);
   const left = book(page).locator('[data-layers]').first();
   const right = book(page).locator('[data-layers]').last();

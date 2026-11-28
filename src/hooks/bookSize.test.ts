@@ -29,16 +29,16 @@ describe('computeBookSize', () => {
     expect(2 * pageW).toBeLessThanOrEqual(1100);
   });
 
-  it('uses 92vw for the spread on a tablet', () => {
-    const { pageW } = computeBookSize(900, 1600, A);
-    expect(2 * pageW).toBeLessThanOrEqual(900 * 0.92);
-    expect(2 * pageW).toBeGreaterThan(900 * 0.92 - 4);
+  it('shows one page about 92vw wide on a phone', () => {
+    const { pageW } = computeBookSize(390, 844, A);
+    expect(pageW).toBeLessThanOrEqual(390 - 2 * GUTTER);
+    expect(pageW).toBeGreaterThan(390 - 2 * GUTTER - 4);
   });
 
-  it('stays inside the gutters on a phone', () => {
-    const { pageW } = computeBookSize(390, 844, A);
-    expect(2 * pageW).toBeLessThanOrEqual(390 - 2 * GUTTER);
-    expect(2 * pageW).toBeGreaterThan(390 - 2 * GUTTER - 4);
+  it('keeps a tablet page within 72vh', () => {
+    const { pageW, pageH } = computeBookSize(900, 1000, A);
+    expect(pageH).toBeLessThanOrEqual(720);
+    expect(pageW).toBeLessThanOrEqual(900 * 0.92);
   });
 
   it('keeps the aspect ratio within a pixel', () => {

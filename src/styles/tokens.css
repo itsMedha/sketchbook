@@ -22,6 +22,7 @@
   --spine-w: 28px;
   /* motion */
   --flip-ms: 750ms;
+  --crossfade-ms: 200ms; /* reduced motion: a flip is a crossfade instead */
   --jump-gap-ms: 60ms; /* pause between the quick flips of a far jump */
   --ease-page: cubic-bezier(0.645, 0.045, 0.355, 1);
   --cover-ms: 1100ms;

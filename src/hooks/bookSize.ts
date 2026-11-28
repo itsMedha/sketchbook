@@ -1,6 +1,6 @@
 /** Pure sizing maths for the book. `useBookSize` wraps this with a resize listener. */
 
-/** Below this width the layout stacks (PLAN.md section 10 takes over in Phase 6). */
+/** Below this width the book shows one page at a time (PLAN.md 10). */
 export const DESKTOP_MIN_WIDTH = 1000;
 
 export interface BookSize {
@@ -25,19 +25,19 @@ export const GUTTER = 24;
  * The open spread (two pages) fits inside `min(70vw, 1100px)` × `72vh` at the book's aspect ratio,
  * never squeezes the margin columns below their 180px minimum, and on desktop leaves room for the
  * controls above and below it (the page doesn't scroll there).
- * On narrow screens the spread uses 92vw (inside the gutters) instead, so both pages still fit side by side.
+ * Below 1000px (single-page mode) one page takes about 92vw (inside the gutters), up to 72vh tall.
  * Sizes are floored to whole pixels so page edges stay crisp.
  */
 export function computeBookSize(viewportW: number, viewportH: number, aspectRatio: number): BookSize {
   if (viewportW <= 0 || viewportH <= 0 || aspectRatio <= 0) return { pageW: 0, pageH: 0 };
-  const maxSpreadW =
-    viewportW < DESKTOP_MIN_WIDTH
-      ? Math.min(viewportW * 0.92, viewportW - 2 * GUTTER)
-      : Math.min(viewportW * 0.7, 1100, viewportW - SIDE_RESERVE);
-  const maxPageH =
-    viewportW < DESKTOP_MIN_WIDTH
-      ? viewportH * 0.72
-      : Math.min(viewportH * 0.72, viewportH - VERTICAL_RESERVE);
+  if (viewportW < DESKTOP_MIN_WIDTH) {
+    const maxPageW = Math.min(viewportW * 0.92, viewportW - 2 * GUTTER);
+    const pageH = Math.min(viewportH * 0.72, maxPageW / aspectRatio);
+    const pageW = Math.floor(pageH * aspectRatio);
+    return { pageW, pageH: Math.floor(pageW / aspectRatio) };
+  }
+  const maxSpreadW = Math.min(viewportW * 0.7, 1100, viewportW - SIDE_RESERVE);
+  const maxPageH = Math.min(viewportH * 0.72, viewportH - VERTICAL_RESERVE);
   const pageH = Math.min(maxPageH, maxSpreadW / (2 * aspectRatio));
   const pageW = Math.floor(pageH * aspectRatio);
   return { pageW, pageH: Math.floor(pageW / aspectRatio) };

@@ -5,7 +5,8 @@
  */
 .timeline {
   position: relative;
-  width: calc(2 * var(--page-w));
+  /* the open book's width, but never wider than the screen (one page wide on phones) */
+  width: min(calc(2 * var(--page-w)), calc(100vw - 2 * var(--gutter)));
   max-width: 100%;
 }
 

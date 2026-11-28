@@ -22,7 +22,7 @@ function sameHash(current: string, next: string): boolean {
  * - Back / Forward or a typed hash jump the book there (taking the band off if needed).
  */
 export function useHashRoute() {
-  const { state, dispatch, pushNext } = useBook();
+  const { state, dispatch, pushNext, toSpread, fromSpread, spreadOpenCount } = useBook();
   const settled = state.flip ? null : state.spread;
   const stateRef = useRef(state);
   useEffect(() => {
@@ -32,20 +32,22 @@ export function useHashRoute() {
   // book → URL
   useEffect(() => {
     if (settled === null) return;
-    const hash = formatHash(settled, state.openCount);
+    const hash = formatHash(toSpread(settled), spreadOpenCount);
     const push = pushNext.current;
     pushNext.current = false;
     if (sameHash(window.location.hash, hash)) return;
     if (push) window.history.pushState(null, '', hash);
     else window.history.replaceState(window.history.state, '', hash);
-  }, [settled, state.openCount, pushNext]);
+  }, [settled, toSpread, spreadOpenCount, pushNext]);
 
   // URL → book
   useEffect(() => {
     const onNavigate = () => {
       const s = stateRef.current;
-      const view = parseHash(window.location.hash, s.openCount);
-      if (view === null || view === flipTarget(s)) return;
+      const spreadView = parseHash(window.location.hash, spreadOpenCount);
+      if (spreadView === null) return;
+      const view = fromSpread(spreadView);
+      if (view === flipTarget(s)) return;
       if (!s.bandOff && view > 0) dispatch({ type: 'BAND_REMOVED' });
       dispatch({ type: 'JUMP', to: view });
     };
@@ -55,5 +57,5 @@ export function useHashRoute() {
       window.removeEventListener('popstate', onNavigate);
       window.removeEventListener('hashchange', onNavigate);
     };
-  }, [dispatch]);
+  }, [dispatch, fromSpread, spreadOpenCount]);
 }

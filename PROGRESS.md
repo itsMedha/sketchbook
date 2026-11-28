@@ -8,13 +8,19 @@
 | 3: Cover, band, open/close | ✅ done | 110 unit + 30 e2e green, incl. the full journey band → open → back cover → front cover, keyboard band removal and reduced motion |
 | 4: Living margins | ✅ done | 129 unit + 39 e2e green. Margins clear as a flip starts and fill in only once it lands; arrow tips land within 2px of the target at 1100, 1440 and 1920 wide, and after a resize |
 | 5: Navigation and extras | ✅ done | 168 unit + 58 e2e green. `#/p/5` opens on spread 5; Back/Forward tested; grid and lightbox fully keyboard-usable (focus trap, Esc, focus returns to the toolbar). Sound is wired but silent until the files arrive (Phase 7) |
-| 6: Mobile, a11y, reduced motion | ⬜ not started | |
+| 6: Mobile, a11y, reduced motion | 🟡 built, needs a real-phone check | 182 unit + 82 e2e green (desktop + Pixel 7 emulation). axe: no serious issues on cover, open spread, back cover, grid, lightbox, phone, reduced motion. Try it on a real iPhone (Safari) and Android (Chrome), then mark ✅ |
 | 7: Polish and launch | ⬜ not started | |
 
 Status key: ⬜ not started · 🟡 in progress · ✅ done
 
 ## Decisions log
 <!-- One line per decision that changes PLAN.md, newest first. e.g. "2026-12-02: band threshold 70px → 55px, felt too stiff on trackpad" -->
+- 2026-11-29: single-page mode runs the same machine over a list of single pages (`content/mobile.ts`): cover, each spread's pages (blank left pages and a blank inside-back skipped; full-bleed = one wide page), back cover. The context exposes `toSpread` / `fromSpread`, so the URL, pill, timeline, grid, margins and lightbox still speak in spreads. Switching across 1000px remounts the book at the same spread.
+- 2026-11-29: phones: swipe anywhere on the page (its direction decides), tap left/right half, a mostly vertical move scrolls instead; no corner peek. A turned page has no back (it turns away and is gone). Pinch on a page opens the lightbox.
+- 2026-11-29: MobileCard replaces the stacked margins on phones (notes ⇄ label; intro/outro on the covers). The whole card is tappable, and a real "see the label / see the notes" button is the accessible control.
+- 2026-11-29: reduced motion: flips and the cover opening are a 200ms crossfade (`--crossfade-ms`): the book lands at once and a snapshot of the old pages fades out on top.
+- 2026-11-29: a11y: polite live region (`Spread 7 of 13, 14 July 2025, Orange season`; the pill no longer announces itself), Home/End, focus moves to Next after removing the band from the keyboard. The title button's name now starts with its visible text (axe label-in-name).
+- 2026-11-29: added dev dependency `@axe-core/playwright` (approved).
 - 2026-11-28: new machine action `GOTO` (instant, no flips, takes the band off, cancels any flip). Used by the grid. Timeline, Back/Forward and typed hashes use the animated `JUMP` (band comes off first if needed).
 - 2026-11-28: history: settled flips `replaceState`; grid, timeline and the title `pushState` (via a `pushNext` flag on the book context). Back/Forward and typed hashes are handled on `popstate`/`hashchange`. Deep links fade the desk in over `--deeplink-fade-ms: 400ms`.
 - 2026-11-28: the grid's "scale down from the book" is a measured FLIP of the current tile (book rect → tile rect), not `layoutId`: the book is a 3D-transformed element that stays mounted under the overlay.
@@ -59,6 +65,10 @@ Status key: ⬜ not started · 🟡 in progress · ✅ done
 
 ## Known issues / follow-ups
 <!-- Bugs or ideas found along the way that aren't part of the current phase -->
+- Real scans are in `content/raw/` (untracked, ~58 MB, 9 drawings + `-left` pages, added 2026-11-29). Not referenced by `vol-01.ts` yet: Phase 7.
+- WebKit (iPhone) can't run on this Windows machine: Playwright's WebKit needs harfbuzz.dll. It was downloaded but not added as a project. It would run in CI on Linux (`npx playwright install --with-deps webkit`).
+- JS is now 113 KB gzipped (budget 120 KB). Check what's heavy in Phase 7.
+- `npm audit`: vitest / @vitest/mocker / tinypool (critical, dev-only) and sharp (high, build-time). Upgrading vitest is a major version bump; not done.
 - Phase 5 feel to try by hand: the grid open animation (the current tile's outline scales with it mid-move), the timeline thumbs at 60% opacity, and whether 600px-tall pages on a 900px laptop feel too small.
 - No sound files yet (`public/sounds/` is empty): Phase 7.
 - Test setup resets the URL after each test (the app now writes the hash, which would otherwise turn the next test into a deep link).

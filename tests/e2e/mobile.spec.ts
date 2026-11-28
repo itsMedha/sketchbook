@@ -1,0 +1,209 @@
+import { expect, test, type Page } from '@playwright/test';
+
+// Single-page mode (PLAN.md 10): phones and anything under 1000px wide.
+test.beforeEach(({ isMobile }) => {
+  test.skip(!isMobile, 'single-page mode is the phone layout');
+});
+
+const book = (page: Page) => page.getByRole('region', { name: /head in the clouds/ });
+const view = async (page: Page) => Number(await book(page).getAttribute('data-view'));
+const spread = async (page: Page) => Number(await book(page).getAttribute('data-spread'));
+
+async function settled(page: Page) {
+  await expect(book(page)).not.toHaveAttribute('data-flipping', { timeout: 10_000 });
+}
+
+async function swipe(page: Page, from: number, to: number, opts: { steps?: number; dy?: number } = {}) {
+  const box = await book(page).boundingBox();
+  if (!box) throw new Error('no book');
+  const y = box.y + box.height / 2;
+  await page.mouse.move(box.x + box.width * from, y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * to, y + (opts.dy ?? 0), { steps: opts.steps ?? 12 });
+  await page.waitForTimeout(150); // let the pointer rest so release speed is ~0
+  await page.mouse.up();
+  await settled(page);
+}
+
+test('shows one page at a time, hinged on its left edge', async ({ page }) => {
+  await page.goto('./#/p/1');
+  await settled(page);
+  await expect(book(page)).toHaveAttribute('data-mode', 'single');
+  const box = await book(page).boundingBox();
+  const vw = page.viewportSize()?.width ?? 0;
+  // About 92vw, inside the gutters.
+  expect(box?.width ?? 0).toBeGreaterThan(vw * 0.85);
+  expect(box?.width ?? 0).toBeLessThanOrEqual(vw);
+  await expect(book(page).locator('[data-face]:not([aria-hidden])')).toHaveCount(1);
+});
+
+test('swipe left turns forward, swipe right turns back, a short swipe springs back', async ({ page }) => {
+  await page.goto('./#/p/1');
+  await settled(page);
+  const start = await view(page);
+
+  await swipe(page, 0.85, 0.2);
+  expect(await view(page)).toBe(start + 1);
+
+  await swipe(page, 0.15, 0.85);
+  expect(await view(page)).toBe(start);
+
+  await swipe(page, 0.85, 0.7); // under halfway, slow
+  expect(await view(page)).toBe(start);
+});
+
+test('a mostly vertical swipe scrolls instead of turning', async ({ page }) => {
+  await page.goto('./#/p/1');
+  await settled(page);
+  const start = await view(page);
+  await swipe(page, 0.6, 0.5, { dy: 200 });
+  expect(await view(page)).toBe(start);
+});
+
+test('tapping the right half goes forward, the left half back', async ({ page }) => {
+  await page.goto('./#/p/2');
+  await settled(page);
+  const start = await view(page);
+  const box = await book(page).boundingBox();
+  if (!box) throw new Error('no book');
+  await page.mouse.click(box.x + box.width * 0.8, box.y + box.height / 2);
+  await expect(book(page)).toHaveAttribute('data-view', String(start + 1));
+  await settled(page);
+  await page.mouse.click(box.x + box.width * 0.2, box.y + box.height / 2);
+  await expect(book(page)).toHaveAttribute('data-view', String(start));
+});
+
+test('every spread starts on a page with something on it, and full-bleed shows whole', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto('./#/p/1');
+  await settled(page);
+  let lastSpread = -1;
+  const next = page.getByRole('button', { name: 'Next page' });
+  while ((await spread(page)) <= 13 && (await next.isEnabled())) {
+    const s = await spread(page);
+    const face = book(page).locator('[data-face]:not([aria-hidden])').first();
+    if (s !== lastSpread) await expect(face).not.toHaveAttribute('data-face', 'blank');
+    if ((await face.getAttribute('data-face')) === 'wide') {
+      await expect(face.locator('img')).toBeVisible();
+    }
+    lastSpread = s;
+    const v = await view(page);
+    await next.click();
+    await expect(book(page)).toHaveAttribute('data-view', String(v + 1));
+    await settled(page);
+  }
+  await expect(book(page)).toHaveAttribute('data-kind', 'closed-back');
+});
+
+test('the URL, pill and timeline keep counting spreads', async ({ page }) => {
+  await page.goto('./#/p/5');
+  await settled(page);
+  expect(await spread(page)).toBe(5);
+  await expect(page.getByTestId('page-pill')).toHaveText(/page 5 of/);
+  await expect(
+    page.getByRole('list', { name: 'Spreads' }).getByRole('button', { name: /^Spread 5/ }),
+  ).toHaveAttribute('aria-current', 'page');
+  // Walk forward until the spread changes: the hash follows the spread, not the page.
+  while ((await spread(page)) === 5) {
+    await page.getByRole('button', { name: 'Next page' }).click();
+    await settled(page);
+  }
+  expect(await page.evaluate(() => window.location.hash)).toBe(`#/p/${await spread(page)}`);
+});
+
+test('no wrong page appears while tapping through fast', async ({ page }) => {
+  await page.goto('./#/p/2');
+  await settled(page);
+  await page.evaluate(() => {
+    const style = document.createElement('style');
+    style.textContent = '[data-testid^="hit-"] { pointer-events: none !important; }';
+    document.head.append(style);
+    const w = window as unknown as { __wrong: string[]; __stop: boolean };
+    w.__wrong = [];
+    w.__stop = false;
+    const el = document.querySelector<HTMLElement>('section[aria-roledescription="book"]');
+    if (!el) return;
+    const tick = () => {
+      if (w.__stop) return;
+      const r = el.getBoundingClientRect();
+      const v = Number(el.dataset.view);
+      const live = el.querySelector<HTMLElement>('[data-live]')?.dataset.leaf;
+      const hit = document
+        .elementFromPoint(r.left + r.width * 0.7, r.top + r.height / 2)
+        ?.closest<HTMLElement>('[data-leaf]');
+      const leaf = hit ? Number(hit.dataset.leaf) : null;
+      // On top: the page at this view, the one a forward turn reveals, or the one moving.
+      if (leaf !== null && leaf !== v && leaf !== v + 1 && String(leaf) !== live)
+        w.__wrong.push(`${leaf} @${v}`);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  const next = page.getByRole('button', { name: 'Next page' });
+  const prev = page.getByRole('button', { name: 'Previous page' });
+  for (let i = 0; i < 6; i++) {
+    await next.click();
+    await page.waitForTimeout(80);
+  }
+  await settled(page);
+  for (let i = 0; i < 6; i++) {
+    await prev.click();
+    await page.waitForTimeout(80);
+  }
+  await settled(page);
+  const wrong = await page.evaluate(() => {
+    const w = window as unknown as { __wrong: string[]; __stop: boolean };
+    w.__stop = true;
+    return w.__wrong;
+  });
+  expect(wrong).toEqual([]);
+});
+
+test('the card shows the notes and turns over to the label', async ({ page }) => {
+  await page.goto('./#/p/1');
+  await settled(page);
+  const card = page.getByTestId('mobile-card');
+  await expect(card.locator('[data-note]').first()).toBeVisible();
+  const turn = card.getByRole('button', { name: /see the label/ });
+  await turn.click();
+  await expect(card.getByRole('button', { name: /see the notes/ })).toBeVisible();
+  // The label side is the one exposed to assistive tech now.
+  await expect(card.locator('[aria-hidden="true"] [data-note]').first()).toBeAttached();
+});
+
+test('the band comes off with a touch drag', async ({ page }) => {
+  await page.goto('./');
+  const band = page.getByRole('button', { name: 'Remove elastic band' });
+  const b = await band.boundingBox();
+  if (!b) throw new Error('no band');
+  const c = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+  await page.mouse.move(c.x, c.y);
+  await page.mouse.down();
+  await page.mouse.move(c.x + 160, c.y, { steps: 16 });
+  await page.mouse.up();
+  await expect(book(page)).toHaveAttribute('data-view', '1', { timeout: 10_000 });
+});
+
+test('a pinch on the page opens the zoom', async ({ page }) => {
+  await page.goto('./#/p/3');
+  await settled(page);
+  await book(page).evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const touch = (id: number, x: number) =>
+      new Touch({ identifier: id, target: el, clientX: r.left + x, clientY: r.top + r.height / 2 });
+    const touches = [touch(1, r.width * 0.4), touch(2, r.width * 0.6)];
+    el.dispatchEvent(new TouchEvent('touchstart', { touches, targetTouches: touches, bubbles: true }));
+  });
+  await expect(page.getByRole('dialog', { name: 'Zoomed drawing' })).toBeVisible();
+});
+
+test('turning the phone sideways (or widening the window) keeps the place', async ({ page }) => {
+  await page.goto('./#/p/6');
+  await settled(page);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(book(page)).toHaveAttribute('data-mode', 'spread');
+  await expect(book(page)).toHaveAttribute('data-spread', '6');
+  await page.setViewportSize({ width: 412, height: 839 });
+  await expect(book(page)).toHaveAttribute('data-mode', 'single');
+  await expect(book(page)).toHaveAttribute('data-spread', '6');
+});

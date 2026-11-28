@@ -46,7 +46,8 @@ interface Gesture {
  * Drags: this dispatches FLIP_START (source 'drag'), follows the pointer, then springs to commit or revert.
  */
 export function useFlipController(bookRef: React.RefObject<HTMLElement | null>) {
-  const { state, dispatch, leaves } = useBook();
+  const { state, dispatch, leaves, mode } = useBook();
+  const single = mode === 'single';
   const leafCount = leaves.length;
   const actions = useFlipActions();
   const reduced = useReducedMotion() ?? false;
@@ -164,17 +165,20 @@ export function useFlipController(bookRef: React.RefObject<HTMLElement | null>) 
     if (e.button !== 0 || !e.isPrimary) return;
     const book = bookRef.current?.getBoundingClientRect();
     const zone = e.currentTarget.getBoundingClientRect();
+    // Single-page mode: swipe from anywhere on the page. Otherwise only the outer strip drags.
     // Without layout (zero-size zone) a press can still be a click, just never a drag.
     const drag =
       zone.width > 0 &&
-      zoneAt(side, (e.clientX - zone.left) / zone.width, (e.clientY - zone.top) / zone.height).drag;
+      (single ||
+        zoneAt(side, (e.clientX - zone.left) / zone.width, (e.clientY - zone.top) / zone.height).drag);
     gesture.current = {
       side,
       pointerId: e.pointerId,
       startX: e.clientX,
       startY: e.clientY,
-      spineX: book ? book.left + book.width / 2 : 0,
-      pageW: book ? book.width / 2 : 0,
+      // The hinge: the spine (spread), or the page's left edge (single page).
+      spineX: book ? (single ? book.left : book.left + book.width / 2) : 0,
+      pageW: book ? (single ? book.width : book.width / 2) : 0,
       inDragZone: drag,
       dragging: false,
       cancelled: false,
@@ -187,8 +191,8 @@ export function useFlipController(bookRef: React.RefObject<HTMLElement | null>) 
   const onPointerMove = (side: Side) => (e: PointerEvent<HTMLElement>) => {
     const g = gesture.current;
     if (!g) {
-      // Hover: peek when the pointer is over the bottom outer corner.
-      if (e.pointerType !== 'mouse') return;
+      // Hover: peek when the pointer is over the bottom outer corner (two-page mode, mouse only).
+      if (e.pointerType !== 'mouse' || single) return;
       const zone = e.currentTarget.getBoundingClientRect();
       const { corner } = zoneAt(
         side,
@@ -204,7 +208,16 @@ export function useFlipController(bookRef: React.RefObject<HTMLElement | null>) 
     if (g.samples.length > 12) g.samples.shift();
 
     if (!g.dragging && !g.cancelled) {
-      if (Math.hypot(e.clientX - g.startX, e.clientY - g.startY) < DRAG_THRESHOLD) return;
+      const dx = e.clientX - g.startX;
+      const dy = e.clientY - g.startY;
+      if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+      // A mostly vertical move is someone scrolling the page, not turning it.
+      if (Math.abs(dy) > Math.abs(dx)) {
+        g.cancelled = true;
+        return;
+      }
+      // Single page: the swipe's direction decides (left = forward), wherever it started.
+      if (single) g.dir = dx < 0 ? 'fwd' : 'back';
       const s = stateRef.current;
       const a = actionsRef.current;
       const allowed = g.dir === 'fwd' ? a.canNext : a.canPrev;
@@ -222,7 +235,7 @@ export function useFlipController(bookRef: React.RefObject<HTMLElement | null>) 
       setDragLeaf(leaf);
       dispatch({ type: 'FLIP_START', dir: g.dir, source: 'drag' });
     }
-    if (g.dragging) angle.set(angleFromPointer(e.clientX, g.spineX, g.pageW));
+    if (g.dragging) angle.set(angleFromPointer(e.clientX, g.spineX, g.pageW, single ? 1 : 2));
   };
 
   const finish = (e: PointerEvent<HTMLElement>, cancelled: boolean) => {

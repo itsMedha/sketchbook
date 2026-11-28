@@ -1,0 +1,25 @@
+.ghost {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.page {
+  position: absolute;
+  top: 0;
+  width: var(--page-w);
+  height: var(--page-h);
+}
+
+.right {
+  left: var(--leaf-left);
+}
+
+.left {
+  right: 50%;
+}
+
+/* The left face is a back face: mirror its radius like PageFace's .back does once turned. */
+.left > * {
+  border-radius: 10px 3px 3px 10px;
+}

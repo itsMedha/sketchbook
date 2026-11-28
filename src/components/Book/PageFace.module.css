@@ -37,3 +37,17 @@
 .half-right {
   left: -100%;
 }
+
+/* Single-page mode: a full-bleed spread shown whole, landscape, on the paper. */
+.wideFace {
+  display: grid;
+  place-items: center;
+  background-color: var(--paper);
+}
+
+.wide {
+  position: static;
+  height: auto;
+  object-fit: contain;
+  box-shadow: 0 4px 14px -6px rgb(0 0 0 / 0.35);
+}

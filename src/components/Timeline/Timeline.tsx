@@ -15,10 +15,10 @@ const BASE = import.meta.env.BASE_URL;
  * current thumbnail in view. The date tip lives outside the scroller so it is never clipped.
  */
 export function Timeline() {
-  const { book, state } = useBook();
+  const { book, state, toSpread } = useBook();
   const navigate = useNavigate();
   const reduced = useReducedMotion() ?? false;
-  const current = flipTarget(state);
+  const current = toSpread(flipTarget(state));
   const scroller = useRef<HTMLOListElement>(null);
   const [tip, setTip] = useState<{ text: string; x: number } | null>(null);
 

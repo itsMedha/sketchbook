@@ -41,10 +41,11 @@ export function peekAngle(side: 'left' | 'right'): number {
  * Drag angle from the pointer. The pointer's position across the open spread maps linearly onto the angle:
  * the right page's outer edge → 0, the left page's outer edge → -180. The same mapping works for both
  * directions, so a page grabbed on either side follows the pointer.
+ * In single-page mode (`span` 1) the hinge is the page's left edge and the swipe runs across that one page.
  */
-export function angleFromPointer(pointerX: number, spineX: number, pageW: number): number {
+export function angleFromPointer(pointerX: number, spineX: number, pageW: number, span: 1 | 2 = 2): number {
   if (pageW <= 0) return 0;
-  const t = (spineX + pageW - pointerX) / (2 * pageW);
+  const t = (spineX + pageW - pointerX) / (span * pageW);
   return clamp(-180 * t, -180, 0);
 }
 
@@ -112,7 +113,9 @@ export function stackLayers(pagesOnSide: number, totalPages: number): number {
 export function velocityFromSamples(samples: { x: number; t: number }[], windowMs = 80): number {
   const last = samples.at(-1);
   if (!last) return 0;
-  const first = samples.find((s) => last.t - s.t <= windowMs) ?? last;
+  let first = samples.find((s) => last.t - s.t <= windowMs) ?? last;
+  // Sparse events (a busy device): measure from the previous sample rather than calling it 0.
+  if (first === last && samples.length > 1) first = samples[samples.length - 2] ?? last;
   const dt = last.t - first.t;
   return dt > 0 ? ((last.x - first.x) / dt) * 1000 : 0;
 }

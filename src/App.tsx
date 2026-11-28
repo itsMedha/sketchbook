@@ -1,9 +1,11 @@
-import type { CSSProperties } from 'react';
+import { useCallback, useRef, type CSSProperties } from 'react';
 import { Book } from './components/Book/Book';
 import { ClosedBook } from './components/Cover/ClosedBook';
 import { OpenHint } from './components/Cover/OpenHint';
 import { GridView } from './components/GridView/GridView';
 import { Lightbox } from './components/Lightbox/Lightbox';
+import { LiveAnnouncer } from './components/LiveAnnouncer/LiveAnnouncer';
+import { MobileCard } from './components/MobileCard/MobileCard';
 import { DateLine } from './components/Margins/DateLine';
 import { LeftMargin, RightMargin } from './components/Margins/Margins';
 import { MarginsProvider } from './components/Margins/MarginsProvider';
@@ -18,6 +20,7 @@ import { spreadCount } from './content/derive';
 import { useBookSize } from './hooks/useBookSize';
 import { initialViewFromLocation, useHashRoute } from './hooks/useHashRoute';
 import { useKeyboard } from './hooks/useKeyboard';
+import { useMediaQuery } from './hooks/useMediaQuery';
 import { SoundProvider } from './sound/SoundProvider';
 import { useSound } from './sound/soundContext';
 import { BookProvider } from './state/BookContext';
@@ -46,10 +49,18 @@ function Shortcuts() {
 export default function App({ initialView }: { initialView?: number }) {
   const { pageW, pageH } = useBookSize(book.aspectRatio);
   const vars = { '--page-w': `${pageW}px`, '--page-h': `${pageH}px` } as CSSProperties;
-  const start = initialView ?? initialViewFromLocation(spreadCount(book));
+  // Below 1000px the book shows one page at a time (PLAN.md 10). Switching modes remounts the book at
+  // the same spread (and keeps the band on if it was).
+  const mode = useMediaQuery('(max-width: 999.98px)') ? 'single' : 'spread';
+  const first = useRef(initialView ?? initialViewFromLocation(spreadCount(book)));
+  const place = useRef<{ view: number; bandOff: boolean } | null>(null);
+  const onSettle = useCallback((view: number, bandOff: boolean) => {
+    place.current = { view, bandOff };
+  }, []);
+  const start = place.current ? (place.current.bandOff ? place.current.view : undefined) : first.current;
 
   return (
-    <BookProvider book={book} initialView={start}>
+    <BookProvider key={mode} book={book} mode={mode} initialView={start} onSettle={onSettle}>
       <UiProvider>
         <SoundProvider>
           <MarginsProvider>
@@ -57,7 +68,7 @@ export default function App({ initialView }: { initialView?: number }) {
             <Stage
               aria-label={`${book.title}, ${book.volume}`}
               style={vars}
-              deepLink={initialView === undefined && start !== undefined}
+              deepLink={initialView === undefined && first.current !== undefined}
               top={<TopBar />}
               left={<LeftMargin />}
               right={<RightMargin />}
@@ -68,6 +79,7 @@ export default function App({ initialView }: { initialView?: number }) {
                     <Book pageW={pageW} pageH={pageH} />
                   </ClosedBook>
                   <OpenHint />
+                  <MobileCard />
                   <Timeline />
                   <Toolbar />
                 </>
@@ -78,6 +90,7 @@ export default function App({ initialView }: { initialView?: number }) {
             <GridView />
             <Lightbox />
             <Toast />
+            <LiveAnnouncer />
           </MarginsProvider>
         </SoundProvider>
       </UiProvider>

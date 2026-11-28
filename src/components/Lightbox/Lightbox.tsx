@@ -62,7 +62,7 @@ function useViewport() {
 }
 
 function LightboxPanel() {
-  const { book, state } = useBook();
+  const { book, state, toSpread } = useBook();
   const { closeOverlay } = useUi();
   const reduced = useReducedMotion() ?? false;
   const panel = useRef<HTMLDivElement>(null);
@@ -70,7 +70,9 @@ function LightboxPanel() {
   const viewport = useViewport();
 
   const spread =
-    viewKind(state.spread, state.openCount) === 'open' ? contentSpreadAt(book, state.spread) : undefined;
+    viewKind(state.spread, state.openCount) === 'open'
+      ? contentSpreadAt(book, toSpread(state.spread))
+      : undefined;
   const art = spread ? artFor(book, spread) : null;
   const fit = fitContain(art?.aspect ?? 1, viewport);
 
@@ -92,9 +94,10 @@ function LightboxPanel() {
         void animate(x, v.x, VIEW_SPRING);
         void animate(y, v.y, VIEW_SPRING);
       } else {
-        scale.set(v.scale);
-        x.set(v.x);
-        y.set(v.y);
+        // jump(): also stops a spring still settling (e.g. from a double-click), so it can't pull back.
+        scale.jump(v.scale);
+        x.jump(v.x);
+        y.jump(v.y);
       }
     },
     [fit, viewport, reduced, scale, x, y],

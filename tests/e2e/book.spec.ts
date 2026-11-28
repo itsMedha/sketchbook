@@ -89,7 +89,8 @@ test('nothing shifts while images load', async ({ page, isMobile }) => {
   expect(await cls(page)).toBeLessThan(0.02);
 });
 
-test('full-bleed spread shows the two halves side by side', async ({ page }) => {
+test('full-bleed spread shows the two halves side by side', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'two-page layout; single pages are covered in mobile.spec');
   await page.goto('./');
   // Placeholder content: spread 3 ("rooftops") is the first full-bleed one.
   await goTo(page, 3);

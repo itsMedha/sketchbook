@@ -1,7 +1,7 @@
 .leaf {
   position: absolute;
   top: 0;
-  left: 50%;
+  left: var(--leaf-left, 50%);
   width: var(--page-w);
   height: var(--page-h);
   transform-origin: left center;

@@ -10,9 +10,9 @@ import { MarginNotes } from './MarginNotes';
 import styles from './Margins.module.css';
 
 function useMarginContent() {
-  const { book, state } = useBook();
+  const { book, spreadOpenCount } = useBook();
   const view = useSettledView();
-  const kind = view === null ? null : viewKind(view, state.openCount);
+  const kind = view === null ? null : viewKind(view, spreadOpenCount);
   const spread = kind === 'open' && view !== null ? contentSpreadAt(book, view) : undefined;
   return { book, view, kind, spread, fullBleed: spread?.layout === 'full-bleed' };
 }

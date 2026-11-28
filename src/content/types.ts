@@ -49,7 +49,11 @@ export interface Book {
 
 /** A cover face is an image that isn't a page of the sketchbook itself. */
 export type CoverSide = { kind: 'cover'; src: string; which: 'front' | 'back' };
-export type LeafFace = PageSide | CoverSide;
+/** Single-page mode: a full-bleed spread shown whole on one page, landscape inside the frame. */
+export type WideSide = { kind: 'wide'; src: string; alt: string };
+/** Single-page mode: a leaf's back, which nobody sees (the page turns away and is gone). */
+export type NoneSide = { kind: 'none' };
+export type LeafFace = PageSide | CoverSide | WideSide | NoneSide;
 
 /** One physical sheet. `front` shows on the right while unturned, `back` on the left once turned. */
 export interface Leaf {
