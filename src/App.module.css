@@ -1,6 +1,0 @@
-.controls {
-  display: flex;
-  justify-content: center;
-  gap: var(--control-gap);
-  margin-top: 8px;
-}

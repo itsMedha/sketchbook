@@ -10,12 +10,14 @@ interface StageProps {
   centre?: ReactNode;
   right?: ReactNode;
   children?: ReactNode;
+  /** opened from a deep link: fade the desk in (PLAN.md 9.10) */
+  deepLink?: boolean;
 }
 
 /** The full-viewport navy desk: a top bar, then margins | book | margins. */
-export function Stage({ top, left, centre, right, children, ...rest }: StageProps) {
+export function Stage({ top, left, centre, right, children, deepLink, ...rest }: StageProps) {
   return (
-    <main className={styles.stage} data-testid="stage" {...rest}>
+    <main className={styles.stage} data-testid="stage" data-deep-link={deepLink || undefined} {...rest}>
       {top}
       <div className={styles.columns}>
         <div className={styles.centre}>{centre}</div>

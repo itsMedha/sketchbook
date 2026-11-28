@@ -14,6 +14,8 @@ import {
   velocityFromSamples,
   zoneAt,
 } from '../state/flipMath';
+import { flipSound } from '../sound/soundChoice';
+import { useSound } from '../sound/soundContext';
 import { useBook } from '../state/useBook';
 import { readEase, readMs } from '../styles/tokens';
 import { useFlipActions } from './useFlipActions';
@@ -48,6 +50,10 @@ export function useFlipController(bookRef: React.RefObject<HTMLElement | null>) 
   const leafCount = leaves.length;
   const actions = useFlipActions();
   const reduced = useReducedMotion() ?? false;
+  // Through a ref: toggling sound mid-flip must not restart the flip effect.
+  const { play } = useSound();
+  const playRef = useRef(play);
+  playRef.current = play;
   const angle = useMotionValue(0);
 
   const [peek, setPeek] = useState<{ leaf: number; side: Side } | null>(null);
@@ -82,6 +88,7 @@ export function useFlipController(bookRef: React.RefObject<HTMLElement | null>) 
     setPeek(null);
     stop();
     angle.jump(from);
+    playRef.current(flipSound(flip.leaf, flip.dir, leafCount));
 
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -235,6 +242,10 @@ export function useFlipController(bookRef: React.RefObject<HTMLElement | null>) 
 
     const commit = !cancelled && shouldCommit(angle.get(), velocityFromSamples(g.samples), g.dir);
     const to = commit ? targetAngle(g.dir) : restAngle(g.dir === 'back');
+    if (commit) {
+      const s = stateRef.current;
+      playRef.current(flipSound(g.dir === 'fwd' ? s.spread : s.spread - 1, g.dir, leafCount));
+    }
     const done = () => {
       setDragLeaf(null);
       dispatch({ type: 'FLIP_END', committed: commit });

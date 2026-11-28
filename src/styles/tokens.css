@@ -17,6 +17,8 @@
   --margin-gap: 48px;
   --control-size: 40px;
   --control-gap: 20px;
+  --thumb-h: 40px; /* timeline thumbnail height */
+  --deeplink-fade-ms: 400ms; /* a deep link fades the desk in */
   --spine-w: 28px;
   /* motion */
   --flip-ms: 750ms;

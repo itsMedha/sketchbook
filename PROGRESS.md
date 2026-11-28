@@ -7,7 +7,7 @@
 | 2: The flip | ✅ done | 100 unit + 19 e2e green (no wrong page on any frame while hammering flips). 60fps and feel checked by hand |
 | 3: Cover, band, open/close | ✅ done | 110 unit + 30 e2e green, incl. the full journey band → open → back cover → front cover, keyboard band removal and reduced motion |
 | 4: Living margins | ✅ done | 129 unit + 39 e2e green. Margins clear as a flip starts and fill in only once it lands; arrow tips land within 2px of the target at 1100, 1440 and 1920 wide, and after a resize |
-| 5: Navigation and extras | ⬜ not started | |
+| 5: Navigation and extras | ✅ done | 168 unit + 58 e2e green. `#/p/5` opens on spread 5; Back/Forward tested; grid and lightbox fully keyboard-usable (focus trap, Esc, focus returns to the toolbar). Sound is wired but silent until the files arrive (Phase 7) |
 | 6: Mobile, a11y, reduced motion | ⬜ not started | |
 | 7: Polish and launch | ⬜ not started | |
 
@@ -15,6 +15,14 @@ Status key: ⬜ not started · 🟡 in progress · ✅ done
 
 ## Decisions log
 <!-- One line per decision that changes PLAN.md, newest first. e.g. "2026-12-02: band threshold 70px → 55px, felt too stiff on trackpad" -->
+- 2026-11-28: new machine action `GOTO` (instant, no flips, takes the band off, cancels any flip). Used by the grid. Timeline, Back/Forward and typed hashes use the animated `JUMP` (band comes off first if needed).
+- 2026-11-28: history: settled flips `replaceState`; grid, timeline and the title `pushState` (via a `pushNext` flag on the book context). Back/Forward and typed hashes are handled on `popstate`/`hashchange`. Deep links fade the desk in over `--deeplink-fade-ms: 400ms`.
+- 2026-11-28: the grid's "scale down from the book" is a measured FLIP of the current tile (book rect → tile rect), not `layoutId`: the book is a 3D-transformed element that stays mounted under the overlay.
+- 2026-11-28: layout: the toolbar row is ‹ grid share zoom sound ›. On desktop the book reserves 300px of height for the chrome (`VERTICAL_RESERVE`), so at 1440×900 pages are 600px tall instead of 648px; the page never scrolls there (e2e checks 1100×760 and 1440×900).
+- 2026-11-28: shortcuts now: G grid, Z zoom, M sound, Esc closes overlays; in the lightbox + / - / 0 zoom and the arrows pan. Arrow keys don't flip while an overlay is open. Home/End stay in Phase 6.
+- 2026-11-28: lightbox shows both pages side by side when both have art, the whole wide image for full-bleed, and the largest srcset entry (2000px once real scans exist; placeholders top out at 1000px). It opens from the toolbar or Z only: double-click on the book would also flip twice. Zoom is disabled while the book is closed.
+- 2026-11-28: sound plays only when switched on (default off, `localStorage` key `sketchbook:sound`) and after a first gesture; page turns vary pitch 0.95–1.05, opening a cover uses `cover-open`, the band `band-snap`. Missing files fail silently.
+- 2026-11-28: share uses `navigator.share` when present, else copies the URL and toasts `link copied` (or `couldn't copy the link`).
 - 2026-11-28: arrows end on the page at (x%, y%) as §9.4 says (agreed exception to the "nothing on top of page images" rule: a thin line, no text or stickers). Drawn with `mix-blend-mode: difference` so one stroke reads cream on the desk and pencil-dark on the paper.
 - 2026-11-28: margins show the *settled* view: empty while a click/key/jump flip runs (old content out in 150ms), new content once it lands. During a drag the old notes stay until it lands, so a cancelled drag doesn't rewrite them. Jumps and queued flips stay empty until the final spread.
 - 2026-11-28: write-on groups letters per word so lines only wrap between words; screen readers get the full note at once. Each letter fades up over 120ms. Arrows draw after the last letter, from 10px right of their note.
@@ -51,6 +59,9 @@ Status key: ⬜ not started · 🟡 in progress · ✅ done
 
 ## Known issues / follow-ups
 <!-- Bugs or ideas found along the way that aren't part of the current phase -->
+- Phase 5 feel to try by hand: the grid open animation (the current tile's outline scales with it mid-move), the timeline thumbs at 60% opacity, and whether 600px-tall pages on a 900px laptop feel too small.
+- No sound files yet (`public/sounds/` is empty): Phase 7.
+- Test setup resets the URL after each test (the app now writes the hash, which would otherwise turn the next test into a deep link).
 - Phase 4 feel to try by hand: the arrow on spread 1 crosses the whole open spread to reach the right page and is fairly prominent; maybe a lighter stroke, or arrows only to the near page. Three notes take ~2s to write on before the arrow draws.
 - Motion reads `prefers-reduced-motion` once per test module, so reduced-motion component tests live in their own files (e.g. `MarginNotes.reduced.test.tsx`).
 - Phase 3 feel to try by hand: band resistance (65%) and the 70px snap on a trackpad; the 1100ms cover; whether 4deg tilt plus the bob is too much together.

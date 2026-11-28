@@ -18,7 +18,11 @@ export function BookProvider({ book, initialView, children }: BookProviderProps)
   );
 
   const removeBand = useRef<(() => void) | null>(null);
+  const pushNext = useRef(false);
 
-  const value = useMemo(() => ({ book, leaves, state, dispatch, removeBand }), [book, leaves, state]);
+  const value = useMemo(
+    () => ({ book, leaves, state, dispatch, removeBand, pushNext }),
+    [book, leaves, state],
+  );
   return <BookContext.Provider value={value}>{children}</BookContext.Provider>;
 }

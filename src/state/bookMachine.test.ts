@@ -257,3 +257,28 @@ describe('jumps', () => {
     expect(settle(next).state.spread).toBe(20);
   });
 });
+
+describe('GOTO (instant jump)', () => {
+  it('lands on the view at once, with no flip', () => {
+    const s = run(openAt(2), { type: 'GOTO', to: 8 });
+    expect(s.spread).toBe(8);
+    expect(s.flip).toBeNull();
+    expect(s.status).toBe('open');
+  });
+
+  it('cancels a running flip and its queue', () => {
+    const s = run(openAt(2), fwd, fwd, { type: 'GOTO', to: 6 });
+    expect(s.spread).toBe(6);
+    expect(s.flip).toBeNull();
+    expect(s.queue).toEqual([]);
+  });
+
+  it('takes the band off and can land on either cover', () => {
+    const closed = createBookState(OPEN_COUNT);
+    const s = run(closed, { type: 'GOTO', to: 4 });
+    expect(s.bandOff).toBe(true);
+    expect(s.spread).toBe(4);
+    expect(run(openAt(3), { type: 'GOTO', to: 0 }).status).toBe('locked-open');
+    expect(run(openAt(3), { type: 'GOTO', to: 99 }).spread).toBe(OPEN_COUNT + 1);
+  });
+});

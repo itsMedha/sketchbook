@@ -1,0 +1,70 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: color-mix(in srgb, var(--desk) 55%, black);
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  touch-action: none;
+  cursor: zoom-in;
+  user-select: none;
+}
+
+.stage[data-zoomed] {
+  cursor: grab;
+}
+
+.stage[data-zoomed]:active {
+  cursor: grabbing;
+}
+
+.art {
+  display: flex;
+  box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.8);
+}
+
+.art img {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.empty {
+  font-family: var(--font-hand);
+  font-size: 24px;
+  color: var(--desk-ink-muted);
+}
+
+.controls {
+  position: absolute;
+  top: var(--gutter);
+  right: var(--gutter);
+  display: flex;
+  gap: 10px;
+}
+
+.button {
+  display: grid;
+  place-items: center;
+  width: var(--control-size);
+  height: var(--control-size);
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--desk-ink) 55%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--desk) 70%, transparent);
+  color: var(--desk-ink);
+  cursor: pointer;
+}
+
+.button:hover {
+  border-color: var(--desk-ink);
+}

@@ -13,12 +13,18 @@ export interface BookSize {
  * stage padding. Keep in sync with Stage.module.css and tokens.css (--margin-gap, --gutter).
  */
 export const SIDE_RESERVE = 2 * 180 + 2 * 48 + 2 * 24;
+/**
+ * Height the desktop layout needs above and below the book: top bar, date, hint, timeline, toolbar and
+ * the gaps between them. Keep in sync with tokens.css and the Stage / Timeline / Toolbar styles.
+ */
+export const VERTICAL_RESERVE = 300;
 /** Stage padding on each side (--gutter). */
 export const GUTTER = 24;
 
 /**
  * The open spread (two pages) fits inside `min(70vw, 1100px)` × `72vh` at the book's aspect ratio,
- * and never squeezes the margin columns below their 180px minimum.
+ * never squeezes the margin columns below their 180px minimum, and on desktop leaves room for the
+ * controls above and below it (the page doesn't scroll there).
  * On narrow screens the spread uses 92vw (inside the gutters) instead, so both pages still fit side by side.
  * Sizes are floored to whole pixels so page edges stay crisp.
  */
@@ -28,7 +34,10 @@ export function computeBookSize(viewportW: number, viewportH: number, aspectRati
     viewportW < DESKTOP_MIN_WIDTH
       ? Math.min(viewportW * 0.92, viewportW - 2 * GUTTER)
       : Math.min(viewportW * 0.7, 1100, viewportW - SIDE_RESERVE);
-  const maxPageH = viewportH * 0.72;
+  const maxPageH =
+    viewportW < DESKTOP_MIN_WIDTH
+      ? viewportH * 0.72
+      : Math.min(viewportH * 0.72, viewportH - VERTICAL_RESERVE);
   const pageH = Math.min(maxPageH, maxSpreadW / (2 * aspectRatio));
   const pageW = Math.floor(pageH * aspectRatio);
   return { pageW, pageH: Math.floor(pageW / aspectRatio) };

@@ -17,6 +17,7 @@
 }
 
 .centre {
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -37,7 +38,7 @@
     grid-template-areas: 'left centre right';
     align-items: center;
     gap: var(--margin-gap);
-    padding-bottom: calc(var(--gutter) + var(--topbar-h));
+    padding-bottom: var(--gutter);
   }
 
   .centre {
@@ -52,5 +53,19 @@
   .right {
     grid-area: right;
     justify-content: flex-start;
+  }
+}
+
+/* Deep links skip the intro; the desk just fades in. Opacity only; reduced motion ends it at once. */
+.stage[data-deep-link] {
+  animation: deep-link-in var(--deeplink-fade-ms) ease-out both;
+}
+
+@keyframes deep-link-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }

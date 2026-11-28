@@ -1,0 +1,115 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  background: color-mix(in srgb, var(--desk) 97%, black);
+  overflow-y: auto;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--topbar-h);
+  padding: 0 var(--gutter);
+  background: inherit;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 22px;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: var(--control-size);
+  height: var(--control-size);
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--desk-ink) 55%, transparent);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--desk-ink);
+  cursor: pointer;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 32px 28px;
+  margin: 0 auto;
+  padding: 16px var(--gutter) 48px;
+  width: min(100%, 1200px);
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.tile {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform-origin: center;
+}
+
+.spread {
+  display: flex;
+  width: 100%;
+  aspect-ratio: 1.414; /* two pages at 0.707 */
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--paper);
+  box-shadow: 0 10px 24px -8px rgb(0 0 0 / 0.6);
+  transition: transform var(--panel-ms) ease;
+}
+
+.spread img,
+.spread .paper {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  object-fit: cover;
+}
+
+.spread[data-kind='pages'] img:first-child,
+.spread[data-kind='pages'] .paper:first-child {
+  box-shadow: inset -6px 0 8px -6px rgb(0 0 0 / 0.35);
+}
+
+.paper {
+  background: var(--paper);
+}
+
+.tile:hover .spread,
+.tile:focus-visible .spread {
+  transform: translateY(-3px);
+}
+
+.tile[aria-current='page'] .spread {
+  outline: 2px solid var(--desk-ink);
+  outline-offset: 4px;
+}
+
+.date {
+  font-family: var(--font-hand);
+  font-size: 18px;
+  color: color-mix(in srgb, var(--desk-ink) 80%, transparent);
+  min-height: 1.3em;
+}

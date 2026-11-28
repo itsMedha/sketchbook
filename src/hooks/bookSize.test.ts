@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { computeBookSize, GUTTER, SIDE_RESERVE } from './bookSize';
+import { computeBookSize, GUTTER, SIDE_RESERVE, VERTICAL_RESERVE } from './bookSize';
 
 const A = 0.707;
 
 describe('computeBookSize', () => {
-  it('is limited by height on a typical laptop', () => {
+  it('is limited by height on a typical laptop, leaving room for the controls', () => {
     const { pageW, pageH } = computeBookSize(1440, 900, A);
-    // 72vh = 648px tall; 2 pages × 458 = 916px < min(70vw, 1100) = 1008px
-    expect(pageH).toBeLessThanOrEqual(648);
-    expect(pageH).toBeGreaterThan(640);
+    // 900 - 300 = 600px tall (less than 72vh = 648); 2 pages × 424 = 848px < 1008px
+    expect(pageH).toBeLessThanOrEqual(900 - VERTICAL_RESERVE);
+    expect(pageH).toBeGreaterThan(590);
     expect(2 * pageW).toBeLessThanOrEqual(1008);
   });
 

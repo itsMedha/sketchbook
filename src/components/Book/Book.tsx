@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { useFlipController } from '../../hooks/useFlipController';
 import { useKeyboard } from '../../hooks/useKeyboard';
+import { useUi } from '../../ui/uiContext';
 import { ElasticBand } from '../Cover/ElasticBand';
 import { flipTarget } from '../../state/bookMachine';
 import { useBook } from '../../state/useBook';
@@ -21,7 +22,8 @@ export function Book({ pageW, pageH }: BookProps) {
   const { book, leaves, state } = useBook();
   const ref = useRef<HTMLElement>(null);
   const { angle, liveLeaf, zoneHandlers, next, prev, canNext, canPrev } = useFlipController(ref);
-  useKeyboard({ ArrowRight: () => canNext && next(), ArrowLeft: () => canPrev && prev() });
+  const { overlay } = useUi();
+  useKeyboard(overlay ? {} : { ArrowRight: () => canNext && next(), ArrowLeft: () => canPrev && prev() });
 
   const view = state.spread;
   const kind = viewKind(view, state.openCount);

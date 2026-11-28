@@ -37,7 +37,9 @@ export type Action =
   | { type: 'CLOSE' }
   | { type: 'FLIP_START'; dir: FlipDir; source: 'click' | 'drag' }
   | { type: 'FLIP_END'; committed: boolean }
-  | { type: 'JUMP'; to: number };
+  | { type: 'JUMP'; to: number }
+  /** Instant jump with no flip sequence (the grid). Cancels any flip, takes the band off. */
+  | { type: 'GOTO'; to: number };
 
 /** A far jump animates at most this many flips; the rest are skipped instantly. */
 export const MAX_JUMP_FLIPS = 6;
@@ -119,6 +121,18 @@ export function bookReducer(state: BookState, action: Action): BookState {
       const [next, ...rest] = settled.queue;
       if (next === undefined) return settled;
       return flipToward({ ...settled, queue: rest }, next, settled.queueSource);
+    }
+
+    case 'GOTO': {
+      const spread = clamp(action.to, 0, lastView(state));
+      return {
+        ...state,
+        bandOff: true,
+        spread,
+        flip: null,
+        queue: [],
+        status: settledStatus(spread, state.openCount),
+      };
     }
 
     case 'JUMP': {

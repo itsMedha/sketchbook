@@ -4,6 +4,8 @@ import { afterEach } from 'vitest';
 
 // Vitest globals are off, so Testing Library can't register its own cleanup.
 afterEach(cleanup);
+// The app writes the URL hash (routing); start every test from a clean URL so it isn't a deep link.
+afterEach(() => window.history.replaceState(null, '', '/'));
 
 // jsdom has no PointerEvent, so Testing Library falls back to a plain Event and drops
 // button / pointerId / isPrimary. A minimal stand-in keeps those fields.

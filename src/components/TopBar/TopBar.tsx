@@ -4,12 +4,17 @@ import { pillText } from '../../state/view';
 import styles from './TopBar.module.css';
 
 export function TopBar() {
-  const { book, state, dispatch } = useBook();
+  const { book, state, dispatch, pushNext } = useBook();
 
+  // Closes the book and goes to #/ as a navigation (Back reopens where you were).
   const close = () => {
-    // Routing to #/ arrives with useHashRoute in Phase 5.
-    if (state.status === 'open') dispatch({ type: 'CLOSE' });
-    else if (state.spread === lastView(state)) dispatch({ type: 'JUMP', to: 0 });
+    if (state.status === 'open') {
+      pushNext.current = true;
+      dispatch({ type: 'CLOSE' });
+    } else if (state.spread === lastView(state)) {
+      pushNext.current = true;
+      dispatch({ type: 'JUMP', to: 0 });
+    }
   };
 
   return (

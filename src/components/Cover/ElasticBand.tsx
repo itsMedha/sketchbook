@@ -10,6 +10,7 @@ import {
   flyAway,
   shouldSnap,
 } from '../../state/bandMath';
+import { useSound } from '../../sound/soundContext';
 import { useBook } from '../../state/useBook';
 import { readMs } from '../../styles/tokens';
 import styles from './ElasticBand.module.css';
@@ -26,6 +27,7 @@ const SLACK = 80;
 export function ElasticBand({ pageH }: { pageH: number }) {
   const { book, dispatch, removeBand } = useBook();
   const reduced = useReducedMotion() ?? false;
+  const { play } = useSound();
   const [snapping, setSnapping] = useState(false);
   const dragged = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -41,6 +43,7 @@ export function ElasticBand({ pageH }: { pageH: number }) {
   const snap = useCallback(() => {
     if (snapping) return;
     setSnapping(true);
+    play('band');
     // The band unmounts as soon as it's removed, so wait out the pause while it's still here (invisible),
     // then remove it and open in one go.
     const done = () => {
@@ -58,7 +61,7 @@ export function ElasticBand({ pageH }: { pageH: number }) {
     void animate(x, to.x, BAND_SNAP_SPRING);
     void animate(rotate, to.rotate, BAND_SNAP_SPRING);
     void animate(opacity, 0, { duration: 0.25 }).then(done);
-  }, [snapping, reduced, dispatch, x, rotate, opacity]);
+  }, [snapping, reduced, dispatch, x, rotate, opacity, play]);
 
   // "Next" and → pull the band off through this.
   useEffect(() => {

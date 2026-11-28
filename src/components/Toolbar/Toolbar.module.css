@@ -1,0 +1,67 @@
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.divider {
+  flex: none;
+  width: 1px;
+  height: 20px;
+  margin: 0 4px;
+  background: color-mix(in srgb, var(--desk-ink) 25%, transparent);
+}
+
+.button {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--control-size);
+  height: var(--control-size);
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--desk-ink) 55%, transparent);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--desk-ink);
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled),
+.button[aria-pressed='true'] {
+  border-color: var(--desk-ink);
+  background: color-mix(in srgb, var(--desk-ink) 10%, transparent);
+}
+
+.button:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+/* Tooltip: shown on hover and keyboard focus. */
+.button::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--desk-ink);
+  color: var(--desk);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  transition:
+    opacity var(--panel-ms) ease,
+    transform var(--panel-ms) ease;
+}
+
+.button:hover:not(:disabled)::after,
+.button:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}

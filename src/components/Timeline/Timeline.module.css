@@ -1,0 +1,81 @@
+/*
+ * A fixed width (the open book's), so its thumbnails scroll inside it instead of widening the page.
+ * No percentage here: percentages don't limit a flex item's natural width, so all the thumbnails would
+ * count towards the column's width.
+ */
+.timeline {
+  position: relative;
+  width: calc(2 * var(--page-w));
+  max-width: 100%;
+}
+
+.strip {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  margin: 0;
+  /* room for the raised thumb and its outline */
+  padding: 8px 6px 4px;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.strip::-webkit-scrollbar {
+  display: none;
+}
+
+.thumb {
+  display: block;
+  flex: none;
+  width: calc(var(--thumb-h) * 0.707);
+  height: var(--thumb-h);
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: var(--thumb-bg);
+  overflow: hidden;
+  cursor: pointer;
+  opacity: 0.6;
+  transition:
+    transform var(--panel-ms) ease,
+    opacity var(--panel-ms) ease;
+}
+
+.thumb[data-wide] {
+  width: calc(var(--thumb-h) * 0.707 * 2);
+}
+
+.thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.thumb:hover,
+.thumb:focus-visible {
+  opacity: 1;
+}
+
+.thumb[aria-current='page'] {
+  opacity: 1;
+  outline: 1.5px solid var(--desk-ink);
+  outline-offset: 2px;
+  transform: translateY(-4px);
+}
+
+.tip {
+  position: absolute;
+  bottom: calc(100% - 2px);
+  z-index: 2;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--desk-ink);
+  color: var(--desk);
+  font-family: var(--font-hand);
+  font-size: 16px;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+}

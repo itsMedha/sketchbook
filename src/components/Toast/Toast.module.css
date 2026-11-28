@@ -1,0 +1,21 @@
+.region {
+  position: fixed;
+  left: 50%;
+  bottom: var(--gutter);
+  z-index: 3000;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.toast {
+  margin: 0;
+  padding: 8px 16px;
+  border: 1px solid color-mix(in srgb, var(--desk-ink) 55%, transparent);
+  border-radius: 999px;
+  background: var(--desk);
+  color: var(--desk-ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  white-space: nowrap;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+}
