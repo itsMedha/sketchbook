@@ -1,4 +1,4 @@
-import { useMemo, useReducer, type ReactNode } from 'react';
+import { useMemo, useReducer, useRef, type ReactNode } from 'react';
 import { deriveLeaves, spreadCount } from '../content/derive';
 import type { Book } from '../content/types';
 import { BookContext } from './useBook';
@@ -17,6 +17,8 @@ export function BookProvider({ book, initialView, children }: BookProviderProps)
     createBookState(spreadCount(book), initialView),
   );
 
-  const value = useMemo(() => ({ book, leaves, state, dispatch }), [book, leaves, state]);
+  const removeBand = useRef<(() => void) | null>(null);
+
+  const value = useMemo(() => ({ book, leaves, state, dispatch, removeBand }), [book, leaves, state]);
   return <BookContext.Provider value={value}>{children}</BookContext.Provider>;
 }

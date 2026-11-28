@@ -28,11 +28,28 @@ function readVar(name: string): string {
 }
 
 /** Fallbacks only matter where tokens.css isn't loaded (unit tests). Keep them equal to tokens.css. */
-const FALLBACK_MS: Record<string, number> = { '--flip-ms': 750, '--jump-gap-ms': 60 };
+const FALLBACK_MS: Record<MsToken, number> = {
+  '--flip-ms': 750,
+  '--jump-gap-ms': 60,
+  '--cover-ms': 1100,
+  '--panel-ms': 320,
+  '--float-ms': 6000,
+  '--band-open-delay-ms': 250,
+  '--hint-delay-ms': 2000,
+};
 const FALLBACK_EASE: CubicBezier = [0.645, 0.045, 0.355, 1];
 
-export function readMs(name: '--flip-ms' | '--jump-gap-ms'): number {
-  return parseMs(readVar(name)) ?? FALLBACK_MS[name] ?? 0;
+export type MsToken =
+  | '--flip-ms'
+  | '--jump-gap-ms'
+  | '--cover-ms'
+  | '--panel-ms'
+  | '--float-ms'
+  | '--band-open-delay-ms'
+  | '--hint-delay-ms';
+
+export function readMs(name: MsToken): number {
+  return parseMs(readVar(name)) ?? FALLBACK_MS[name];
 }
 
 export function readEase(name: '--ease-page'): CubicBezier {

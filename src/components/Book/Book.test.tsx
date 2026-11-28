@@ -32,7 +32,7 @@ function JumpButton({ to }: { to: number }) {
 function setup(initialView: number, jumpTo = 0) {
   render(
     <BookProvider book={book} initialView={initialView}>
-      <Book pageW={200} />
+      <Book pageW={200} pageH={283} />
       <JumpButton to={jumpTo} />
     </BookProvider>,
   );

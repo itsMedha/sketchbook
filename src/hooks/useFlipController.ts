@@ -44,7 +44,8 @@ interface Gesture {
  * Drags: this dispatches FLIP_START (source 'drag'), follows the pointer, then springs to commit or revert.
  */
 export function useFlipController(bookRef: React.RefObject<HTMLElement | null>) {
-  const { state, dispatch } = useBook();
+  const { state, dispatch, leaves } = useBook();
+  const leafCount = leaves.length;
   const actions = useFlipActions();
   const reduced = useReducedMotion() ?? false;
   const angle = useMotionValue(0);
@@ -96,8 +97,11 @@ export function useFlipController(bookRef: React.RefObject<HTMLElement | null>) 
     }
 
     const jump = flip.source === 'jump';
+    // The covers are heavier: they turn over --cover-ms (PLAN.md 9.1).
+    const isCover = flip.leaf === 0 || flip.leaf === leafCount - 1;
+    const ms = jump ? readMs('--flip-ms') * JUMP_SPEED : readMs(isCover ? '--cover-ms' : '--flip-ms');
     const controls = animate(angle, to, {
-      duration: (readMs('--flip-ms') * (jump ? JUMP_SPEED : 1)) / 1000,
+      duration: ms / 1000,
       ease: readEase('--ease-page'),
     });
     anim.current = controls;
@@ -112,7 +116,7 @@ export function useFlipController(bookRef: React.RefObject<HTMLElement | null>) 
       clearTimeout(timer);
       controls.stop();
     };
-  }, [state.flip, angle, dispatch, reduced]);
+  }, [state.flip, angle, dispatch, reduced, leafCount]);
 
   // ---- corner peek ----
 
@@ -121,7 +125,7 @@ export function useFlipController(bookRef: React.RefObject<HTMLElement | null>) 
       const s = stateRef.current;
       if (reduced || s.flip || gesture.current) return;
       const a = actionsRef.current;
-      if (side === 'right' ? !a.canNext : !a.canPrev) return;
+      if (!s.bandOff || (side === 'right' ? !a.canNext : !a.canPrev)) return;
       const leaf = side === 'right' ? s.spread : s.spread - 1;
       if (peekRef.current?.leaf === leaf) return;
       stop();
@@ -197,7 +201,7 @@ export function useFlipController(bookRef: React.RefObject<HTMLElement | null>) 
       const s = stateRef.current;
       const a = actionsRef.current;
       const allowed = g.dir === 'fwd' ? a.canNext : a.canPrev;
-      if (!g.inDragZone || s.flip || !allowed) {
+      if (!g.inDragZone || s.flip || !s.bandOff || !allowed) {
         g.cancelled = true;
         return;
       }

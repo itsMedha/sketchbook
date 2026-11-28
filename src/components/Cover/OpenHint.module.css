@@ -1,0 +1,28 @@
+.hint {
+  margin: 0;
+  height: 24px;
+  font-family: var(--font-hand);
+  font-size: 20px;
+  line-height: 24px;
+  color: var(--desk-ink-muted);
+  text-align: center;
+  opacity: 0;
+  transition: opacity var(--panel-ms) ease;
+  pointer-events: none;
+}
+
+.hint[data-shown] {
+  opacity: 1;
+  animation: pulse 2.4s ease-in-out var(--panel-ms) infinite;
+}
+
+/* A gentle breathe; opacity only. Reduced motion stops it via global.css. */
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}

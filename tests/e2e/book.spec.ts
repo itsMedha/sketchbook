@@ -4,6 +4,18 @@ const book = (page: Page) => page.getByRole('region', { name: /head in the cloud
 const next = (page: Page) => page.getByRole('button', { name: /next page|open the book/i });
 const prev = (page: Page) => page.getByRole('button', { name: 'Previous page' });
 
+/** The book's layout box, ignoring transforms (the closed book floats and tilts). */
+const layoutBox = (page: Page) =>
+  book(page).evaluate((el: HTMLElement) => {
+    let x = 0;
+    let y = 0;
+    for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) {
+      x += n.offsetLeft;
+      y += n.offsetTop;
+    }
+    return { x, y, width: el.offsetWidth, height: el.offsetHeight };
+  });
+
 /** Click next until the book rests on `view`, waiting for each flip to settle (no queued extra flips). */
 async function goTo(page: Page, view: number) {
   let at = Number(await book(page).getAttribute('data-view'));
@@ -62,10 +74,10 @@ test('nothing shifts while images load', async ({ page, isMobile }) => {
     await route.continue();
   });
   await page.goto('./');
-  const before = await book(page).boundingBox();
+  const before = await layoutBox(page);
   await page.waitForLoadState('networkidle');
   await page.evaluate(() => document.fonts.ready);
-  const after = await book(page).boundingBox();
+  const after = await layoutBox(page);
   expect(after).toEqual(before);
   expect(await cls(page)).toBeLessThan(0.02);
 

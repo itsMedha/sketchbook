@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { useFlipController } from '../../hooks/useFlipController';
 import { useKeyboard } from '../../hooks/useKeyboard';
+import { ElasticBand } from '../Cover/ElasticBand';
 import { flipTarget } from '../../state/bookMachine';
 import { useBook } from '../../state/useBook';
 import { bookShift, viewKind } from '../../state/view';
@@ -13,9 +14,10 @@ import { StackEdges } from './StackEdges';
 
 interface BookProps {
   pageW: number;
+  pageH: number;
 }
 
-export function Book({ pageW }: BookProps) {
+export function Book({ pageW, pageH }: BookProps) {
   const { book, leaves, state } = useBook();
   const ref = useRef<HTMLElement>(null);
   const { angle, liveLeaf, zoneHandlers, next, prev, canNext, canPrev } = useFlipController(ref);
@@ -65,7 +67,8 @@ export function Book({ pageW }: BookProps) {
         {liveLeaf !== null && <CastShadow angle={angle} zIndex={n + 9} />}
       </div>
       {kind === 'open' && <SpineShade />}
-      <HitZones zoneHandlers={zoneHandlers} canPrev={canPrev} canNext={canNext} />
+      <HitZones zoneHandlers={zoneHandlers} canPrev={canPrev} canNext={canNext && state.bandOff} />
+      {view === 0 && !state.bandOff && <ElasticBand pageH={pageH} />}
     </section>
   );
 }

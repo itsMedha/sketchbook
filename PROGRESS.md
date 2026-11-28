@@ -4,8 +4,8 @@
 |---|---|---|
 | 0: Scaffold and pipeline | ✅ done | 44 unit tests + e2e green. Live at https://itsmedha.github.io/sketchbook/ (Pages source: GitHub Actions) |
 | 1: Static book and layout | ✅ done | 69 unit + 10 e2e (desktop + mobile) green. CLS < 0.02 with images slowed down. JS 52 KB gzipped |
-| 2: The flip | 🟡 built, needs your feel check | 100 unit + 19 e2e green (no wrong page on any frame while hammering flips). Median drag frame 16.7ms headless; confirm 60fps in Chrome DevTools on your machine, then mark ✅ |
-| 3: Cover, band, open/close | ⬜ not started | |
+| 2: The flip | ✅ done | 100 unit + 19 e2e green (no wrong page on any frame while hammering flips). 60fps and feel checked by hand |
+| 3: Cover, band, open/close | ✅ done | 110 unit + 30 e2e green, incl. the full journey band → open → back cover → front cover, keyboard band removal and reduced motion |
 | 4: Living margins | ⬜ not started | |
 | 5: Navigation and extras | ⬜ not started | |
 | 6: Mobile, a11y, reduced motion | ⬜ not started | |
@@ -15,6 +15,14 @@ Status key: ⬜ not started · 🟡 in progress · ✅ done
 
 ## Decisions log
 <!-- One line per decision that changes PLAN.md, newest first. e.g. "2026-12-02: band threshold 70px → 55px, felt too stiff on trackpad" -->
+- 2026-11-28: band snap order: fly-off animation → 250ms pause → `BAND_REMOVED` and `OPEN` together. (Removing first unmounted the band and cancelled its own open timer.) Same result on screen.
+- 2026-11-28: the band follows 65% of the pointer (rubbery), snaps when the band itself is >70px out, and flies off the way it was pulled (spec said +300 / 25deg; a leftward pull mirrors that). Its ends stay roughly anchored and the middle bows, so it reads as a stretched band, not a sliding strip.
+- 2026-11-28: a plain click on the band, Enter/Space on it, the Next button or → all remove the band. Clicking the cover with the band on does nothing (the hint is there). Once off, the band stays off, even after closing the book again.
+- 2026-11-28: both covers turn over `--cover-ms` (1100ms), and the book re-centres and its shadow widens over the same time. Inner pages keep `--flip-ms`.
+- 2026-11-28: float and tilt apply to both closed covers (front and back). Tilt follows the pointer relative to the viewport centre, mouse only. Reduced motion: no float, no tilt, and the band fades instead of flying.
+- 2026-11-28: the hint latches: once it has appeared after 2s idle it stays until the band is off, instead of hiding on every mouse move. Its 24px row under the book is always reserved, so nothing shifts when it appears.
+- 2026-11-28: new tokens `--float-ms: 6s`, `--band-open-delay-ms: 250ms`, `--hint-delay-ms: 2s`. Band springs and distances live in `state/bandMath.ts`.
+- 2026-11-28: added `.gitattributes` (`* text=auto eol=lf`). With `core.autocrlf=true`, checkouts were rewriting files to CRLF, which Prettier rejects.
 - 2026-11-28: leaves are composited flat (`.leaves` has `perspective` but not `preserve-3d`; each leaf keeps its own 3D for front/back). Stacking is pure z-index, so two leaves can never z-fight. One shared `angle` motion value drives whichever leaf is live (flipping, dragged or peeking).
 - 2026-11-28: drag release also **reverts** on a fast flick against the flip direction (>500px/s), even past halfway. The spec only defined the commit case.
 - 2026-11-28: clicks anywhere on a page flip (left = back, right = forward); dragging only starts in the outer 18% strip. A press that moves >4px outside the strip does nothing. Peek: bottom outer 16% corner.
@@ -38,6 +46,8 @@ Status key: ⬜ not started · 🟡 in progress · ✅ done
 
 ## Known issues / follow-ups
 <!-- Bugs or ideas found along the way that aren't part of the current phase -->
+- Phase 3 feel to try by hand: band resistance (65%) and the 70px snap on a trackpad; the 1100ms cover; whether 4deg tilt plus the bob is too much together.
+- No `band-snap.mp3` / `cover-open.mp3` yet, so no sound (Phase 5/7).
 - Phase 2 feel check by hand: corner peek is a whole-page 12° lift (as specced) and reads as subtle. Might want a bigger angle or a real corner curl.
 - Headless Chrome (software rendering) shows occasional long frames at the end of a drag with no long JS tasks, i.e. paint cost, not code. Check on a real GPU: `PERF=1 npx playwright test -g "frame times" --project=desktop --workers=1` logs it, the DevTools performance panel is the real test.
 - On the temporary stacked phone layout the margins shift content below them after a flip (CLS check skipped on mobile after flips). Goes away with MobileCard in Phase 6.

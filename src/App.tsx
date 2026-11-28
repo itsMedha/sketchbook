@@ -1,6 +1,8 @@
 import type { CSSProperties } from 'react';
 import { Book } from './components/Book/Book';
 import { PrevNext } from './components/Book/PrevNext';
+import { ClosedBook } from './components/Cover/ClosedBook';
+import { OpenHint } from './components/Cover/OpenHint';
 import { DateLine } from './components/Margins/DateLine';
 import { LeftMargin, RightMargin } from './components/Margins/Margins';
 import { Stage } from './components/Stage/Stage';
@@ -25,7 +27,10 @@ export default function App({ initialView }: { initialView?: number }) {
         centre={
           <>
             <DateLine />
-            <Book pageW={pageW} />
+            <ClosedBook>
+              <Book pageW={pageW} pageH={pageH} />
+            </ClosedBook>
+            <OpenHint />
             <div className={styles.controls}>
               <PrevNext position="prev" />
               <PrevNext position="next" />

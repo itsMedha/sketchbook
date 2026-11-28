@@ -1,0 +1,39 @@
+/* The button is the SVG canvas; only the band stroke inside it is visible and catches the pointer. */
+.band {
+  position: absolute;
+  z-index: 1002;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+  touch-action: pan-y;
+  pointer-events: none;
+}
+
+.band:active {
+  cursor: grabbing;
+}
+
+.band:focus-visible {
+  outline: none;
+}
+
+.svg {
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(1px 2px 2px rgb(0 0 0 / 0.35));
+}
+
+.strip {
+  pointer-events: stroke;
+}
+
+.ring {
+  stroke: var(--desk-ink);
+  opacity: 0;
+}
+
+.band:focus-visible .ring {
+  opacity: 1;
+}

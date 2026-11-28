@@ -3,7 +3,8 @@
   width: calc(2 * var(--page-w));
   height: var(--page-h);
   flex: none;
-  transition: transform var(--flip-ms) var(--ease-page);
+  /* the book only shifts when a cover opens or closes, so it moves with the cover */
+  transition: transform var(--cover-ms) var(--ease-page);
 }
 
 .leaves {
@@ -22,7 +23,7 @@
   box-shadow:
     0 34px 70px -12px rgb(0 0 0 / 0.55),
     0 12px 24px -8px rgb(0 0 0 / 0.4);
-  transition: opacity var(--flip-ms) var(--ease-page);
+  transition: opacity var(--cover-ms) var(--ease-page);
 }
 
 .shadowLeft {

@@ -1,18 +1,32 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import App from './App';
 import { book } from './content/book';
 import { spreadCount } from './content/derive';
 import { installMatchMedia } from './test/matchMedia';
 
 // These tests check layout and content, not animation: with reduced motion, flips land instantly.
-beforeAll(() => installMatchMedia(true));
+// Opening still waits for the band to fade and the short open delay, so make those near-instant.
+beforeAll(() => {
+  installMatchMedia(true);
+  document.documentElement.style.setProperty('--panel-ms', '1ms');
+  document.documentElement.style.setProperty('--band-open-delay-ms', '0ms');
+});
+afterAll(() => {
+  document.documentElement.style.removeProperty('--panel-ms');
+  document.documentElement.style.removeProperty('--band-open-delay-ms');
+});
 
 const openCount = spreadCount(book);
 const next = () => fireEvent.click(screen.getByRole('button', { name: /next page|open the book/i }));
 const prev = () => fireEvent.click(screen.getByRole('button', { name: 'Previous page' }));
 const pill = () => screen.getByTestId('page-pill').textContent;
 const bookEl = () => screen.getByRole('region', { name: `${book.title}, ${book.volume}` });
+/** From the closed cover: "next" pulls the band off, then the book opens. */
+const openBook = async () => {
+  next();
+  await waitFor(() => expect(bookEl()).toHaveAttribute('data-view', '1'));
+};
 
 describe('App (book at rest)', () => {
   it('starts closed on the cover with the intro in the margins', () => {
@@ -21,11 +35,20 @@ describe('App (book at rest)', () => {
     expect(bookEl()).toHaveAttribute('data-kind', 'closed-front');
     expect(screen.getByTestId('margin-right')).toHaveTextContent(book.intro.right);
     expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Remove elastic band' })).toBeInTheDocument();
   });
 
-  it('reaches every view forwards and backwards with the buttons', () => {
+  it('removes the band with Enter and then opens', async () => {
     render(<App />);
-    for (let view = 1; view <= openCount + 1; view++) {
+    fireEvent.click(screen.getByRole('button', { name: 'Remove elastic band' }));
+    await waitFor(() => expect(bookEl()).toHaveAttribute('data-view', '1'));
+  });
+
+  it('reaches every view forwards and backwards with the buttons', async () => {
+    render(<App />);
+    await openBook();
+    expect(screen.queryByRole('button', { name: 'Remove elastic band' })).toBeNull();
+    for (let view = 2; view <= openCount + 1; view++) {
       next();
       expect(bookEl()).toHaveAttribute('data-view', String(view));
     }
@@ -40,9 +63,9 @@ describe('App (book at rest)', () => {
     expect(pill()).toBe('cover');
   });
 
-  it('shows the date, notes and label of the first spread', () => {
+  it('shows the date, notes and label of the first spread', async () => {
     render(<App />);
-    next();
+    await openBook();
     const first = book.spreads[0];
     expect(pill()).toBe(`page 1 of ${openCount}`);
     expect(screen.getByTestId('date-line')).toHaveTextContent(first?.date ?? '');

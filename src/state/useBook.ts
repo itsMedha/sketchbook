@@ -1,4 +1,4 @@
-import { createContext, useContext, type Dispatch } from 'react';
+import { createContext, useContext, type Dispatch, type MutableRefObject } from 'react';
 import type { Book, Leaf } from '../content/types';
 import type { Action, BookState } from './bookMachine';
 
@@ -7,6 +7,8 @@ export interface BookContextValue {
   leaves: Leaf[];
   state: BookState;
   dispatch: Dispatch<Action>;
+  /** set by the ElasticBand while it is on the cover: plays the snap-off, then removes the band and opens */
+  removeBand: MutableRefObject<(() => void) | null>;
 }
 
 export const BookContext = createContext<BookContextValue | null>(null);
