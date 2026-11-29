@@ -19,3 +19,20 @@
 .phoneBook {
   margin-inline: calc(12px - var(--gutter));
 }
+
+/* LAYOUT-v3 puts the dragonfly 20% of the lace wide on its top-left corner, turned 20°; kept inside the screen. */
+.dragonfly {
+  position: absolute;
+  left: -8px;
+  top: -4px;
+  z-index: 60;
+  width: 20%;
+  height: auto;
+  rotate: 20deg;
+  pointer-events: none;
+  filter: drop-shadow(2px 5px 5px rgb(30 15 10 / 0.32));
+}
+
+:global(html[data-theme='dark']) .dragonfly {
+  filter: drop-shadow(2px 5px 6px rgb(0 0 0 / 0.45)) brightness(0.9);
+}

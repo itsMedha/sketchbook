@@ -238,3 +238,23 @@ test('the book lies in the lace: blue frame while open, the plain cover and v3 b
     )
     .toEqual([expect.stringMatching(/^(?!.*-2000).*\.webp$/)]);
 });
+
+test('the card is the desk papers: the lined page, then the label card with its star', async ({ page }) => {
+  await page.goto('./#/p/8');
+  await settled(page);
+  const card = page.getByTestId('mobile-card');
+  // The notes are written on the lined page (the same SVG as the desk), three statements.
+  await expect(card.locator('[data-note-text]')).toHaveCount(3);
+  await expect(card.locator('svg image').first()).toHaveAttribute('href', /notes-page\.svg$/);
+  // The dragonfly sits on the lace while the book is open.
+  await expect(page.getByTestId('sticker-dragonfly')).toBeVisible();
+
+  await card.getByRole('button', { name: /see the label/ }).click();
+  await expect(card.locator('text').filter({ hasText: 'Spider girl' })).toBeAttached();
+  await expect(card.getByTestId('sticker-star')).toBeAttached();
+
+  // Closed: no dragonfly; the intro sits on cream paper in pen ink.
+  await page.goto('./');
+  await expect(page.getByTestId('sticker-dragonfly')).toHaveCount(0);
+  await expect(card.locator('p').first()).toHaveCSS('color', 'rgb(35, 49, 94)');
+});

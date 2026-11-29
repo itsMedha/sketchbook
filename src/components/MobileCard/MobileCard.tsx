@@ -1,21 +1,22 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useState, type ReactNode } from 'react';
 import { contentSpreadAt } from '../../content/derive';
-import type { NoteKey, Spread } from '../../content/types';
-import { useSettledView } from '../../hooks/useSettledView';
+import type { NoteKey } from '../../content/types';
+import { settledKey, useSettledView } from '../../hooks/useSettledView';
 import { useBook } from '../../state/useBook';
 import { viewKind } from '../../state/view';
 import { readMs } from '../../styles/tokens';
-import { GalleryLabel } from '../Margins/GalleryLabel';
-import { NoteIcon } from '../Margins/icons';
+import { LabelCard } from '../Desk/LabelCard';
+import { NotesPage } from '../Desk/NotesPage';
 import styles from './MobileCard.module.css';
 
 const ORDER: NoteKey[] = ['drawing', 'learned', 'redo'];
-const LABELS: Record<NoteKey, string> = { drawing: 'drawing', learned: 'learned', redo: "i'd redo" };
+const BASE = import.meta.env.BASE_URL;
 
 /**
- * Phones (PLAN.md 10): an index card under the book in place of the margins. One side has the notes,
- * the other the gallery label; tapping turns it over in 3D (a crossfade with reduced motion). On the
+ * Phones (PLAN.md 10): a card under the book in place of the desk's paper notes. One side is the lined page
+ * with the notes, the other the label card (the same SVG papers as the desk, layout v3), with the star on its
+ * card; tapping turns it over in 3D (a crossfade with reduced motion). On the
  * covers it carries the intro or the outro. It swaps, like the margins, once a flip has landed.
  */
 export function MobileCard() {
@@ -47,11 +48,23 @@ export function MobileCard() {
     const faces: ReactNode[] = [];
     const names: string[] = [];
     if (ORDER.some((k) => spread.notes?.[k])) {
-      faces.push(<Notes key="notes" notes={spread.notes} />);
+      faces.push(<NotesPage key="notes" notes={spread.notes} doneKey={settledKey(view ?? 0)} />);
       names.push('notes');
     }
     if (spread.label) {
-      faces.push(<GalleryLabel key="label" label={spread.label} />);
+      faces.push(
+        // the star on the label card's corner, as on the desk
+        <div key="label" className={styles.labelFace}>
+          <img
+            className={styles.star}
+            src={`${BASE}stickers/star-combined.svg`}
+            alt=""
+            aria-hidden
+            data-testid="sticker-star"
+          />
+          <LabelCard label={spread.label} />
+        </div>,
+      );
       names.push('label');
     }
     if (faces.length) content = <Card key={spread.id} faces={faces} names={names} />;
@@ -119,25 +132,9 @@ function Card({ faces, names }: { faces: ReactNode[]; names: string[] }) {
   );
 }
 
-function Notes({ notes }: { notes: Spread['notes'] }) {
-  return (
-    <ul className={styles.notes} aria-label="Notes">
-      {ORDER.filter((k) => notes?.[k]).map((k) => (
-        <li key={k} data-note={k}>
-          <span className={styles.noteLabel}>
-            <NoteIcon note={k} />
-            {LABELS[k]}
-          </span>
-          <span className={styles.noteText}>{notes?.[k]}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 function Intro({ lines, text }: { lines: string[]; text: string }) {
   return (
-    <div className={styles.intro}>
+    <div className={`${styles.intro} ${styles.paperCard}`}>
       <p className={styles.introText}>{text}</p>
       <p className={styles.introMeta}>{lines.join(' · ')}</p>
     </div>
@@ -146,7 +143,7 @@ function Intro({ lines, text }: { lines: string[]; text: string }) {
 
 function Outro({ message, links }: { message: string; links: { label: string; href: string }[] }) {
   return (
-    <div className={styles.intro}>
+    <div className={`${styles.intro} ${styles.paperCard}`}>
       <p className={styles.outro}>{message}</p>
       <ul className={styles.links}>
         {links.map((l) => (
