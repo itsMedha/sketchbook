@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { StageBox } from '../../hooks/designStage';
+import { DeskContext } from './deskContext';
 import styles from './Desk.module.css';
 import { ThemeSwitch } from './ThemeSwitch';
 
@@ -37,8 +38,10 @@ export function Desk({ box, children }: DeskProps) {
         aria-hidden
       />
       <div className={styles.stage} style={stageStyle} data-testid="design-stage">
-        {children}
-        <ThemeSwitch />
+        <DeskContext.Provider value>
+          {children}
+          <ThemeSwitch />
+        </DeskContext.Provider>
       </div>
     </div>
   );

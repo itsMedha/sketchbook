@@ -31,17 +31,7 @@
   pointer-events: auto;
 }
 
-/* ---- temporary (step 3): old components near their v3 places; restyled in step 4 ---- */
-.top {
-  top: 0;
-  left: 0;
-  right: 0;
-}
-
-.top > header {
-  padding-right: calc(var(--s) * 197px);
-}
-
+/* Thumbnails at top 620 and the toolbar at 688, centred (LAYOUT-v3 → Both states). */
 .timeline {
   top: calc(var(--s) * 620px);
   left: 0;
@@ -70,4 +60,14 @@
   to {
     opacity: 1;
   }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

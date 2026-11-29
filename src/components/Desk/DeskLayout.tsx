@@ -4,9 +4,9 @@ import { ClosedBook } from '../Cover/ClosedBook';
 import { NoteArrows } from '../Margins/NoteArrows';
 import { Timeline } from '../Timeline/Timeline';
 import { Toolbar } from '../Toolbar/Toolbar';
-import { TopBar } from '../TopBar/TopBar';
 import styles from './DeskLayout.module.css';
 import { DeskNotes } from './DeskNotes';
+import { DeskPill } from './DeskPill';
 import { Lace } from './Lace';
 
 interface DeskLayoutProps {
@@ -24,8 +24,8 @@ function Slot({ className, children }: { className: string | undefined; children
  * Everything on the desktop desk, placed in stage px (LAYOUT-v3). The lace and the book share one wrapper,
  * so the closed book's float and tilt move them together.
  *
- * Closed shows only the book in its lace: no intro, no outro (LAYOUT-v3). Phase 8 step 3: the top bar,
- * timeline and toolbar still use their old components in roughly their v3 places; step 4 restyles them.
+ * Closed shows only the book in its lace: no intro, no outro (LAYOUT-v3). The title is a visually hidden h1;
+ * the pill and the day/night switch sit top right; the thumbnails and toolbar take their v3 look here.
  */
 export function DeskLayout({ s, deepLink, ...rest }: DeskLayoutProps) {
   return (
@@ -36,9 +36,9 @@ export function DeskLayout({ s, deepLink, ...rest }: DeskLayoutProps) {
       data-deep-link={deepLink || undefined}
       {...rest}
     >
-      <Slot className={styles.top}>
-        <TopBar />
-      </Slot>
+      {/* no visible title in v3; it stays for screen readers and search */}
+      <h1 className={styles.srOnly}>{rest['aria-label']}</h1>
+      <DeskPill />
       <ClosedBook className={styles.bookAndLace}>
         <Lace />
         <div className={styles.book}>

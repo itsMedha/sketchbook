@@ -73,7 +73,8 @@ describe('App (book at rest)', () => {
     render(<App />);
     await openBook();
     const first = book.spreads[0];
-    expect(pill()).toBe(`page 1 of ${openCount}`);
+    // The v3 desk pill counts the drawings' spreads, not the extra inside-back view.
+    expect(pill()).toBe(`page 1 of ${book.spreads.length}`);
     // Desktop v3: the notes are on the right page, the label on the left card (both also as hidden text).
     if (first?.notes?.drawing)
       expect(

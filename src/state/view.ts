@@ -61,3 +61,18 @@ export function pillText(view: number, openCount: number): string {
   if (kind === 'closed-back') return 'back cover';
   return `page ${view} of ${openCount}`;
 }
+
+export type DeskPill =
+  { kind: 'page'; n: number; total: number } | { kind: 'text'; text: 'cover' | 'back cover' | 'inside back' };
+
+/**
+ * The v3 desk's page pill (LAYOUT-v3): it counts the drawings' spreads (`page 8 of 16`). The extra open view
+ * after the last spread (its back and the inside of the back cover) reads `inside back`.
+ */
+export function deskPill(spreadView: number, spreadOpenCount: number, spreads: number): DeskPill {
+  const kind = viewKind(spreadView, spreadOpenCount);
+  if (kind === 'closed-front') return { kind: 'text', text: 'cover' };
+  if (kind === 'closed-back') return { kind: 'text', text: 'back cover' };
+  if (spreadView > spreads) return { kind: 'text', text: 'inside back' };
+  return { kind: 'page', n: spreadView, total: spreads };
+}

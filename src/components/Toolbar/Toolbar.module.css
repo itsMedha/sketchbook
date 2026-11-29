@@ -65,3 +65,51 @@
   opacity: 1;
   transform: translate(-50%, 0);
 }
+
+/* ---- layout v3 desk: frosted 44px buttons, gap 12, separators 1.5 × 24 (LAYOUT-v3 → Controls) ---- */
+.toolbar[data-desk] {
+  gap: calc(var(--s) * 12px);
+}
+
+/* the toolbar's own buttons and the ‹ › buttons (PrevNext, matched by data-nav) */
+.toolbar[data-desk] .button,
+.toolbar[data-desk] [data-nav] {
+  width: calc(var(--s) * 44px);
+  height: calc(var(--s) * 44px);
+  border: 1.5px solid var(--btn-line);
+  background: var(--btn);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--ink);
+}
+
+.toolbar[data-desk] .button:hover:not(:disabled),
+.toolbar[data-desk] [data-nav]:hover:not(:disabled),
+.toolbar[data-desk] .button[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--btn);
+}
+
+.toolbar[data-desk] .button:disabled,
+.toolbar[data-desk] [data-nav]:disabled {
+  opacity: 0.45;
+}
+
+.toolbar[data-desk] .button:focus-visible,
+.toolbar[data-desk] [data-nav]:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.toolbar[data-desk] svg {
+  width: calc(var(--s) * 19px);
+  height: calc(var(--s) * 19px);
+  stroke-width: 1.8;
+}
+
+.toolbar[data-desk] .divider {
+  width: 1.5px;
+  height: calc(var(--s) * 24px);
+  margin: 0;
+  background: var(--btn-line);
+}

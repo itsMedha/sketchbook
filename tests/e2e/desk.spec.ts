@@ -258,9 +258,71 @@ test('closing: the notes and stickers leave first, before the cover shuts', asyn
   await page.setViewportSize({ width: 1440, height: 810 });
   await page.goto('./#/p/1');
   await expect(page.getByTestId('sticker-dragonfly')).toBeVisible({ timeout: 5000 });
-  await page.getByRole('button', { name: /close the book/ }).click();
+  // ‹ on the first spread closes the book.
+  await page.getByRole('button', { name: 'Previous page' }).click();
   // Gone while the cover is still turning.
   await expect(page.getByTestId('sticker-dragonfly')).toHaveCount(0, { timeout: 900 });
   await expect(page.getByTestId('notes-page')).toHaveCount(0, { timeout: 900 });
   await expect(book(page)).toHaveAttribute('data-flipping', 'click');
+});
+
+// ---- step 4: pill and bottom bar ----
+
+test.describe('pill and bottom bar at 1440×810', () => {
+  test.use({ viewport: { width: 1440, height: 810 }, reducedMotion: 'reduce' });
+
+  test('open: pill top right counting 16, thumbnails at 620, toolbar at 688', async ({ page }) => {
+    await page.goto('./#/p/8');
+    await expect(book(page)).toHaveAttribute('data-spread', '8');
+
+    // Pill: top 24, right edge 197 from the right, 36 tall, frosted.
+    const pill = page.getByTestId('page-pill');
+    await expect(pill).toHaveText('page 8 of 16');
+    const p = await pill.boundingBox();
+    near((p?.x ?? 0) + (p?.width ?? 0), 1440 - 197);
+    near(p?.y, 24);
+    near(p?.height, 36);
+    await expect(pill).toHaveCSS('backdrop-filter', /blur/);
+
+    // No visible title: it's a visually hidden h1.
+    const h1 = page.getByRole('heading', { level: 1, name: /head in the clouds/ });
+    await expect(h1).toHaveCount(1);
+    expect((await h1.boundingBox())?.width ?? 0).toBeLessThanOrEqual(1);
+
+    // Toolbar: 44px frosted round buttons at top 688, centred; zoom is there while open.
+    const bar = page.getByRole('navigation', { name: 'Book controls' });
+    const prev = await bar.getByRole('button', { name: 'Previous page' }).boundingBox();
+    near(prev?.width, 44);
+    near(prev?.y, 688);
+    const b = await bar.boundingBox();
+    near((b?.x ?? 0) + (b?.width ?? 0) / 2, 720, 2);
+    await expect(bar.getByRole('button', { name: 'Zoom into the drawing' })).toBeVisible();
+    await expect(bar.getByRole('button', { name: 'Show all spreads' })).toHaveCSS('backdrop-filter', /blur/);
+
+    // Thumbnails: 46 tall from the -400 images; the current one raised 6 above the rest.
+    const strip = page.getByRole('list', { name: 'Spreads' });
+    const current = strip.locator('[aria-current="page"]');
+    await expect(current).toHaveAttribute('data-view', '8');
+    const other = strip.getByRole('button', { name: /^Spread 7/ });
+    const [c, o] = await Promise.all([current.boundingBox(), other.boundingBox()]);
+    near(o?.height, 46);
+    near((o?.y ?? 0) - (c?.y ?? 0), 6);
+    expect(await other.locator('img').getAttribute('src')).toMatch(/-400\.webp$/);
+  });
+
+  test('closed: cover in the pill, ‹ disabled, zoom hidden, no thumbnail raised', async ({ page }) => {
+    await page.goto('./');
+    await expect(page.getByTestId('page-pill')).toHaveText('cover');
+    const bar = page.getByRole('navigation', { name: 'Book controls' });
+    const prev = bar.getByRole('button', { name: 'Previous page' });
+    await expect(prev).toBeDisabled();
+    await expect(prev).toHaveCSS('opacity', '0.45');
+    await expect(bar.getByRole('button', { name: 'Zoom into the drawing' })).toHaveCount(0);
+    await expect(page.getByRole('list', { name: 'Spreads' }).locator('[aria-current]')).toHaveCount(0);
+  });
+
+  test('the inside-back view reads "inside back"', async ({ page }) => {
+    await page.goto('./#/p/17');
+    await expect(page.getByTestId('page-pill')).toHaveText('inside back');
+  });
 });

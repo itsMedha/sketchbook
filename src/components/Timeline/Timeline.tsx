@@ -5,6 +5,7 @@ import { timelineThumb } from '../../content/thumbs';
 import { useNavigate } from '../../hooks/useNavigate';
 import { flipTarget } from '../../state/bookMachine';
 import { useBook } from '../../state/useBook';
+import { useOnDesk } from '../Desk/deskContext';
 import styles from './Timeline.module.css';
 
 const BASE = import.meta.env.BASE_URL;
@@ -19,6 +20,8 @@ export function Timeline() {
   const navigate = useNavigate();
   const reduced = useReducedMotion() ?? false;
   const current = toSpread(flipTarget(state));
+  // v3 desk: 46px thumbnails from the -400 images at their own width (LAYOUT-v3 → Thumbnails).
+  const desk = useOnDesk();
   const scroller = useRef<HTMLOListElement>(null);
   const [tip, setTip] = useState<{ text: string; x: number } | null>(null);
 
@@ -39,7 +42,7 @@ export function Timeline() {
   };
 
   return (
-    <div className={styles.timeline}>
+    <div className={styles.timeline} data-desk={desk || undefined}>
       {tip && (
         <span className={styles.tip} style={{ left: tip.x }} aria-hidden>
           {tip.text}
@@ -69,7 +72,9 @@ export function Timeline() {
               >
                 {meta && (
                   <img
-                    src={`${BASE}${meta.thumb}`}
+                    src={`${BASE}${desk ? (meta.srcset[0]?.src ?? meta.thumb) : meta.thumb}`}
+                    // known shape before it loads, so the row never shifts
+                    style={desk ? { aspectRatio: `${meta.w} / ${meta.h}` } : undefined}
                     alt=""
                     loading="lazy"
                     decoding="async"

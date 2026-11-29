@@ -80,3 +80,49 @@
   pointer-events: none;
   transform: translateX(-50%);
 }
+
+/* ---- layout v3 desk (LAYOUT-v3 → Thumbnails): 46 stage px tall, gap 6, white ring; current raised 6 ---- */
+.timeline[data-desk] {
+  width: auto;
+  max-width: none;
+}
+
+.timeline[data-desk] .strip {
+  gap: calc(var(--s) * 6px);
+  padding: calc(var(--s) * 8px) calc(var(--s) * 4px) calc(var(--s) * 4px);
+  overflow: visible;
+}
+
+.timeline[data-desk] .thumb,
+.timeline[data-desk] .thumb[data-wide] {
+  width: auto;
+  height: calc(var(--s) * 46px);
+  border-radius: calc(var(--s) * 3px);
+  opacity: 1;
+  box-shadow:
+    0 0 0 2px rgb(255 255 255 / 0.75),
+    0 calc(var(--s) * 3px) calc(var(--s) * 6px) rgb(20 10 10 / 0.35);
+}
+
+.timeline[data-desk] .thumb img {
+  width: auto;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.timeline[data-desk] .thumb:hover {
+  transform: translateY(calc(var(--s) * -3px));
+}
+
+.timeline[data-desk] .thumb[aria-current='page'] {
+  outline: none;
+  transform: translateY(calc(var(--s) * -6px));
+  box-shadow:
+    0 0 0 2.5px var(--ink),
+    0 calc(var(--s) * 5px) calc(var(--s) * 10px) rgb(20 10 10 / 0.4);
+}
+
+.timeline[data-desk] .thumb:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
