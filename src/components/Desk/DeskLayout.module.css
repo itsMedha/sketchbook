@@ -8,6 +8,16 @@
   --page-h: calc(var(--s) * 438px);
 }
 
+/* The zoomed group: its own --s (s × DESK_ZOOM) and offset come inline from deskZoom(). */
+.zoom {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  --page-w: calc(var(--s) * 289px);
+  --page-h: calc(var(--s) * 438px);
+}
+
 .slot {
   position: absolute;
 }
@@ -31,9 +41,9 @@
   pointer-events: auto;
 }
 
-/* Thumbnails at top 620 and the toolbar at 688, centred (LAYOUT-v3 → Both states). */
+/* Thumbnails and toolbar centred, lower than LAYOUT-v3 (620 / 688) to follow the larger, dropped book. */
 .timeline {
-  top: calc(var(--s) * 620px);
+  top: calc(var(--s) * 661px);
   left: 0;
   right: 0;
   display: flex;
@@ -41,7 +51,7 @@
 }
 
 .toolbar {
-  top: calc(var(--s) * 688px);
+  top: calc(var(--s) * 729px);
   left: 0;
   right: 0;
   display: flex;
