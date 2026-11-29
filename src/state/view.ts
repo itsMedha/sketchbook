@@ -54,14 +54,6 @@ export function loadsEagerly(leaf: number, view: number): boolean {
   return leafDistance(leaf, view) <= EAGER_WINDOW;
 }
 
-/** Text for the page pill in the top bar. */
-export function pillText(view: number, openCount: number): string {
-  const kind = viewKind(view, openCount);
-  if (kind === 'closed-front') return 'cover';
-  if (kind === 'closed-back') return 'back cover';
-  return `page ${view} of ${openCount}`;
-}
-
 export type DeskPill =
   { kind: 'page'; n: number; total: number } | { kind: 'text'; text: 'cover' | 'back cover' | 'inside back' };
 

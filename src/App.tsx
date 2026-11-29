@@ -3,6 +3,8 @@ import { Book } from './components/Book/Book';
 import { ClosedBook } from './components/Cover/ClosedBook';
 import { Desk } from './components/Desk/Desk';
 import { DeskLayout } from './components/Desk/DeskLayout';
+import { PhoneDesk } from './components/Phone/PhoneDesk';
+import { PhoneHeader } from './components/Phone/PhoneHeader';
 import { OpenHint } from './components/Cover/OpenHint';
 import { GridView } from './components/GridView/GridView';
 import { Lightbox } from './components/Lightbox/Lightbox';
@@ -15,7 +17,6 @@ import { Stage } from './components/Stage/Stage';
 import { Timeline } from './components/Timeline/Timeline';
 import { Toast } from './components/Toast/Toast';
 import { Toolbar } from './components/Toolbar/Toolbar';
-import { TopBar } from './components/TopBar/TopBar';
 import { book } from './content/book';
 import { spreadCount } from './content/derive';
 import { useBookSize } from './hooks/useBookSize';
@@ -80,27 +81,29 @@ export default function App({ initialView }: { initialView?: number }) {
                 />
               </Desk>
             ) : (
-              <Stage
-                aria-label={`${book.title}, ${book.volume}`}
-                style={vars}
-                deepLink={initialView === undefined && first.current !== undefined}
-                top={<TopBar />}
-                left={<LeftMargin />}
-                right={<RightMargin />}
-                centre={
-                  <>
-                    <ClosedBook>
-                      <Book pageW={pageW} pageH={pageH} />
-                    </ClosedBook>
-                    <OpenHint />
-                    <MobileCard />
-                    <Timeline />
-                    <Toolbar />
-                  </>
-                }
-              >
-                <NoteArrows />
-              </Stage>
+              <PhoneDesk>
+                <Stage
+                  aria-label={`${book.title}, ${book.volume}`}
+                  style={vars}
+                  deepLink={initialView === undefined && first.current !== undefined}
+                  top={<PhoneHeader title={`${book.title}, ${book.volume}`} />}
+                  left={<LeftMargin />}
+                  right={<RightMargin />}
+                  centre={
+                    <>
+                      <ClosedBook>
+                        <Book pageW={pageW} pageH={pageH} />
+                      </ClosedBook>
+                      <OpenHint />
+                      <MobileCard />
+                      <Timeline />
+                      <Toolbar />
+                    </>
+                  }
+                >
+                  <NoteArrows />
+                </Stage>
+              </PhoneDesk>
             )}
             <GridView />
             <Lightbox />

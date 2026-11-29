@@ -1,10 +1,16 @@
+/* a small frosted chip, so the hint reads on both the day and the night photo */
 .hint {
   margin: 0;
-  height: 24px;
+  height: 28px;
+  padding: 0 14px;
+  border-radius: 14px;
+  background: var(--btn);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   font-family: var(--font-hand);
   font-size: 20px;
-  line-height: 24px;
-  color: var(--desk-ink-muted);
+  line-height: 28px;
+  color: var(--ink);
   text-align: center;
   opacity: 0;
   transition: opacity var(--panel-ms) ease;

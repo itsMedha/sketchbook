@@ -1,0 +1,30 @@
+.phone {
+  --s: 1;
+  position: relative;
+  isolation: isolate;
+  min-height: 100%;
+  color: var(--ink);
+}
+
+/* fixed, so the photo stays put while the page scrolls; behind everything in this stacking context */
+.bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  transition: opacity var(--theme-ms) ease;
+}
+
+.dark {
+  opacity: 0;
+}
+
+:global(html[data-theme='dark']) .dark {
+  opacity: 1;
+}
+
+:global(html[data-theme='dark']) .light {
+  opacity: 0;
+}

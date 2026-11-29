@@ -35,6 +35,8 @@
   border: 1px solid color-mix(in srgb, var(--desk-ink) 45%, transparent);
   border-radius: 6px;
   background: color-mix(in srgb, var(--desk) 85%, var(--desk-ink));
+  /* the card stays navy until the paper look (Phase 8, phone step 3); keep its cream text on any theme */
+  color: var(--desk-ink);
   backface-visibility: hidden;
   text-align: left;
 }
