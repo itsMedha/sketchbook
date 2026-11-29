@@ -9,12 +9,14 @@
 | 4: Living margins | ✅ done | 129 unit + 39 e2e green. Margins clear as a flip starts and fill in only once it lands; arrow tips land within 2px of the target at 1100, 1440 and 1920 wide, and after a resize |
 | 5: Navigation and extras | ✅ done | 168 unit + 58 e2e green. `#/p/5` opens on spread 5; Back/Forward tested; grid and lightbox fully keyboard-usable (focus trap, Esc, focus returns to the toolbar). Sound is wired but silent until the files arrive (Phase 7) |
 | 6: Mobile, a11y, reduced motion | 🟡 built, needs a real-phone check | 182 unit + 82 e2e green (desktop + Pixel 7 emulation). axe: no serious issues on cover, open spread, back cover, grid, lightbox, phone, reduced motion. Try it on a real iPhone (Safari) and Android (Chrome), then mark ✅ |
-| 7: Polish and launch | ⬜ not started | |
+| 8: The desk (layout v3) | 🟡 in progress | Built before Phase 7, on branch `phase-8-desk`. Step 1 (stage + theme) built, waiting for review |
+| 7: Polish and launch | ⬜ not started | Comes after Phase 8 |
 
 Status key: ⬜ not started · 🟡 in progress · ✅ done
 
 ## Decisions log
 <!-- One line per decision that changes PLAN.md, newest first. e.g. "2026-12-02: band threshold 70px → 55px, felt too stiff on trackpad" -->
+- 2026-11-30: Phase 8 step 1. Desktop sits on a 1440×810 design stage scaled by `--s = min(vw/1440, vh/810)` (`useDesignStage`), positioned with calc(var(--s) * Npx), no transform: scale(). The day/night photos fill the whole viewport (full bleed), not only the stage. Theme: `html[data-theme]`, set before first paint by a small script in index.html (stored choice → prefers-color-scheme → light), key `sketchbook:theme`. New tokens: `--theme-ms`, `--switch-ms`, `--ease-overshoot`, and the v3 control/ink colours. Phase 8 work is on branch `phase-8-desk`, merged to main after step 5.
 - 2026-11-29: real pages in: 16 spreads from `content/raw/manifest.json` (spread 4, the otter, is full-bleed). Each drawing faces its own real blank page (`NN-name-left`, an art side with `alt: ""` = decorative paper: skipped on phones and in the zoom view). Notes and labels (title + medium) are drafts written from looking at each drawing; replace with your own words. Cover, back cover and plain paper are still placeholders.
 - 2026-11-29: dates removed: no `date` field, no date line above the book (its row is gone, `VERTICAL_RESERVE` 300 → 262), the timeline tip and grid caption show the title, the live region says `Spread 1 of 17, Cat and fish`. The intro shows `vol. 01 · 16 drawings`.
 - 2026-11-29: `aspectRatio` 0.66 (pages are 1188 × 1800, stitched binding). `ArtSide.uprightRotationDeg`: spreads 1–3 are drawn sideways; only the Lightbox turns them upright, the book shows them as they are.

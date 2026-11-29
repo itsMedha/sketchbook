@@ -461,6 +461,12 @@ Four round 40px buttons, cream outline, icon only, each with an `aria-label` and
 - Single-page mode, swipe, MobileCard, the reduced-motion fallbacks, live region, keyboard shortcuts, focus management.
 - ✅ **Done when:** it works on a real phone (iOS Safari + Android Chrome), passes axe checks with no serious issues, and stays fully usable with reduced motion on.
 
+### Phase 8: The desk (layout v3), built before Phase 7
+- Replaces the **desktop** look (≥ 1000px) with the approved v3 design for the open and the closed book; behaviour stays the same and mobile is unchanged.
+- Source of truth: `public/stickers/LAYOUT-v3.md`; how it maps onto the code: `docs/design/BUILD-v3.md`; working reference: `docs/design/site-v3-final.html`.
+- Steps (stop for review after each): 1. scaling 1440×810 stage + day/night theme and switch; 2. book + wide/tall lace, plain cover, green band, crossfade; 3. left card (label) + right page (notes) as SVG with write-on and arrows, star and dragonfly; 4. frosted pill, switch and bottom bar, closed states; 5. checks.
+- ✅ **Done when:** open and closed, light and dark, match `docs/design/v3-{open,closed}-{light,dark}.png` at 1440×810, and typecheck, lint, unit and e2e all pass.
+
 ### Phase 7: Polish and launch
 - Lamp light, desk grain, sound files, OG image (cover photo on the navy desk, 1200×630), meta tags, favicon (a tiny cloud).
 - Swap in the real scans, write the real notes, run Lighthouse and fix anything over budget.

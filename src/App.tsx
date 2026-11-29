@@ -1,6 +1,7 @@
-import { useCallback, useRef, type CSSProperties } from 'react';
+import { useCallback, useRef, type CSSProperties, type ReactNode } from 'react';
 import { Book } from './components/Book/Book';
 import { ClosedBook } from './components/Cover/ClosedBook';
+import { Desk } from './components/Desk/Desk';
 import { OpenHint } from './components/Cover/OpenHint';
 import { GridView } from './components/GridView/GridView';
 import { Lightbox } from './components/Lightbox/Lightbox';
@@ -16,7 +17,10 @@ import { Toolbar } from './components/Toolbar/Toolbar';
 import { TopBar } from './components/TopBar/TopBar';
 import { book } from './content/book';
 import { spreadCount } from './content/derive';
+import { computeBookSize } from './hooks/bookSize';
 import { useBookSize } from './hooks/useBookSize';
+import type { StageBox } from './hooks/designStage';
+import { useDesignStage } from './hooks/useDesignStage';
 import { initialViewFromLocation, useHashRoute } from './hooks/useHashRoute';
 import { useKeyboard } from './hooks/useKeyboard';
 import { useMediaQuery } from './hooks/useMediaQuery';
@@ -45,12 +49,23 @@ function Shortcuts() {
   return null;
 }
 
+/** Desktop: the layout sits on the v3 desk. Phones: as before. */
+function DeskOrNot({ desk, box, children }: { desk: boolean; box: StageBox; children: ReactNode }) {
+  return desk ? <Desk box={box}>{children}</Desk> : <>{children}</>;
+}
+
 export default function App({ initialView }: { initialView?: number }) {
-  const { pageW, pageH } = useBookSize(book.aspectRatio);
-  const vars = { '--page-w': `${pageW}px`, '--page-h': `${pageH}px` } as CSSProperties;
   // Below 1000px the book shows one page at a time (PLAN.md 10). Switching modes remounts the book at
   // the same spread (and keeps the band on if it was).
   const mode = useMediaQuery('(max-width: 999.98px)') ? 'single' : 'spread';
+  // Desktop (layout v3) lives on the scaled 1440×810 design stage.
+  const desk = mode === 'spread';
+  const box = useDesignStage();
+  const windowSize = useBookSize(book.aspectRatio);
+  // Phase 8 step 1: the current layout sits inside the stage, sized to it. Step 2 replaces this with the
+  // v3 page size (289 × 438 stage px).
+  const { pageW, pageH } = desk ? computeBookSize(box.width, box.height, book.aspectRatio) : windowSize;
+  const vars = { '--page-w': `${pageW}px`, '--page-h': `${pageH}px` } as CSSProperties;
   const first = useRef(initialView ?? initialViewFromLocation(spreadCount(book)));
   const place = useRef<{ view: number; bandOff: boolean } | null>(null);
   const onSettle = useCallback((view: number, bandOff: boolean) => {
@@ -64,27 +79,30 @@ export default function App({ initialView }: { initialView?: number }) {
         <SoundProvider>
           <MarginsProvider>
             <Shortcuts />
-            <Stage
-              aria-label={`${book.title}, ${book.volume}`}
-              style={vars}
-              deepLink={initialView === undefined && first.current !== undefined}
-              top={<TopBar />}
-              left={<LeftMargin />}
-              right={<RightMargin />}
-              centre={
-                <>
-                  <ClosedBook>
-                    <Book pageW={pageW} pageH={pageH} />
-                  </ClosedBook>
-                  <OpenHint />
-                  <MobileCard />
-                  <Timeline />
-                  <Toolbar />
-                </>
-              }
-            >
-              <NoteArrows />
-            </Stage>
+            <DeskOrNot desk={desk} box={box}>
+              <Stage
+                aria-label={`${book.title}, ${book.volume}`}
+                style={vars}
+                onDesk={desk}
+                deepLink={initialView === undefined && first.current !== undefined}
+                top={<TopBar />}
+                left={<LeftMargin />}
+                right={<RightMargin />}
+                centre={
+                  <>
+                    <ClosedBook>
+                      <Book pageW={pageW} pageH={pageH} />
+                    </ClosedBook>
+                    <OpenHint />
+                    <MobileCard />
+                    <Timeline />
+                    <Toolbar />
+                  </>
+                }
+              >
+                <NoteArrows />
+              </Stage>
+            </DeskOrNot>
             <GridView />
             <Lightbox />
             <Toast />

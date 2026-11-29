@@ -1,0 +1,14 @@
+{
+ "desktop": {
+  "image": "2272x1803",
+  "book_box": "2000x1531",
+  "pad_px": 136,
+  "pad_pct_of_book_width": 6.8
+ },
+ "mobile": {
+  "image": "1192x1683",
+  "book_box": "1000x1491",
+  "pad_px": 96,
+  "pad_pct_of_book_width": 9.6
+ }
+}

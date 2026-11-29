@@ -33,4 +33,27 @@
   --writeon-char-ms: 16ms; /* stagger between characters of a note */
   --margin-out-ms: 150ms; /* old margin content fading out when a flip starts */
   --arrow-draw-ms: 500ms; /* note arrow drawing itself in */
+  --theme-ms: 600ms; /* day/night backgrounds crossfading */
+  --switch-ms: 350ms; /* the day/night knob sliding */
+  --ease-overshoot: cubic-bezier(0.4, 1.3, 0.5, 1); /* the knob's slight overshoot */
+
+  /* desk v3 (desktop): LAYOUT-v3 → Controls. Light theme here, dark below. */
+  --btn: rgb(246 236 222 / 0.66);
+  --btn-line: rgb(58 48 44 / 0.35);
+  --ink: #3a302c;
+  --num: #1d2a55;
+  --knob: #fbf4e6;
+  --glyph: #9a7430;
+  /* ink on the paper notes, the same in both themes (the papers stay light) */
+  --pen: #23315e;
+  --pen-soft: #5d6684;
+}
+
+:root[data-theme='dark'] {
+  --btn: rgb(16 20 40 / 0.5);
+  --btn-line: rgb(239 233 220 / 0.45);
+  --ink: #efe9dc;
+  --num: #fff6df;
+  --knob: #f3ead6;
+  --glyph: #3d4f86;
 }

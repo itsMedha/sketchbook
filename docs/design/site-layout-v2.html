@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sketchbook page preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Instrument+Serif:ital@0;1&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE   warm, handmade, quiet: a sketchbook lying on lace at golden hour or by lamplight
+IDEA    a scrapbooked desk: pillow name tag, torn notes, real objects, a cloud lamp on a cord
+PICTURE the full page at its 1440×810 design size, scaled to fit, with the real site's bottom bar
+COLOUR  the photo backgrounds lead; ivory paper, blue-ink handwriting, sky-blue pillow, warm lamp light
+TYPE    Caveat (handwriting), Space Mono (labels), Instrument Serif (title)
+*/
+:root{--ink:#3a302c;--muted:#6e5f58;--btn:rgba(246,236,222,.66);--btn-line:rgba(58,48,44,.35);--pen:#23315e;--pen-soft:#5d6684}
+:root[data-theme=dark]{--ink:#efe9dc;--muted:#c8c3b9;--btn:rgba(16,20,40,.5);--btn-line:rgba(239,233,220,.45)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#151311;overflow:hidden}
+.fit{position:fixed;inset:0;display:grid;place-items:center}
+.stage{position:relative;width:1440px;height:810px;transform-origin:center;overflow:hidden;font-family:'Space Mono',monospace;color:var(--ink)}
+.bg{position:absolute;inset:0;background:center/cover no-repeat;transition:opacity .6s}
+.bg.light{background-image:url(../../public/backgrounds/bg-light-desktop.webp)}.bg.dark{background-image:url(../../public/backgrounds/bg-dark-desktop.webp);opacity:0}
+[data-theme=dark] .bg.dark{opacity:1}[data-theme=dark] .bg.light{opacity:0}
+.lamp{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 42% 52% at 50% 42%,rgba(255,204,140,.24),rgba(255,204,140,0) 70%),radial-gradient(circle 260px at 1321px 125px,rgba(255,214,150,.30),rgba(255,214,150,0) 70%);mix-blend-mode:screen;opacity:0;transition:opacity .6s}
+[data-theme=dark] .lamp{opacity:1}
+
+/* pillow name tag + date */
+.pillow{position:absolute;left:24px;top:16px;width:216px;height:147px;filter:drop-shadow(3px 7px 7px rgba(30,15,10,.35))}
+.pillow img{width:100%;display:block}
+.pillow h1{position:absolute;inset:0;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:italic 400 23px/1 'Instrument Serif',serif;color:#2b3a5e;text-align:center;letter-spacing:.2px}
+.pillow h1 small{font:12px/1 'Space Mono',monospace;font-style:normal;color:#4b5c82;margin-top:6px}
+.date{position:absolute;left:0;right:0;top:14px;text-align:center;font:700 27px/1 Caveat,cursive;color:var(--ink);text-shadow:0 1px 10px rgba(255,236,214,.55)}
+[data-theme=dark] .date{text-shadow:0 1px 10px rgba(0,0,0,.6)}
+
+/* book on lace */
+.lace{position:absolute;left:380px;top:60px;width:680px;filter:drop-shadow(6px 12px 10px rgba(25,12,20,.35))}
+.book{position:absolute;left:421px;top:101px;width:599px;height:459px;padding:10.5px;background:#96b8de;border-radius:14px;display:flex;box-shadow:0 16px 26px rgba(30,15,10,.35)}
+.book img{width:50%;height:100%;display:block}
+.book::after{content:"";position:absolute;left:calc(50% - 26px);top:10px;width:52px;bottom:10px;background:linear-gradient(90deg,transparent,rgba(40,30,20,.22),transparent);pointer-events:none}
+
+/* torn notes */
+.note{position:absolute;overflow:visible}
+.note.left{left:52px;top:170px;width:256px;transform:rotate(-2.2deg)}
+.note.right{left:1100px;top:236px;width:256px;transform:rotate(2deg)}
+.note text{fill:var(--pen)}
+.note .k{font:11px 'Space Mono',monospace;fill:var(--pen-soft)}
+.note .v{font:600 25px Caveat,cursive}
+.note .t{font:700 33px Caveat,cursive}
+.note .rv{font:600 23px Caveat,cursive}
+
+/* stickers */
+.stk{position:absolute;pointer-events:none;height:auto;filter:drop-shadow(2px 5px 5px rgba(30,15,10,.32))}
+.stk.baked{filter:none}
+[data-theme=dark] .stk{filter:drop-shadow(2px 5px 6px rgba(0,0,0,.45)) brightness(.9)}
+[data-theme=dark] .stk.baked{filter:brightness(.92)}
+
+/* cloud lamp on a cord = theme switch */
+.cloud{position:absolute;left:1226px;top:0;width:190px;height:200px;border:0;padding:0;background:none;cursor:pointer;transform-origin:95px 0;animation:sway 6s ease-in-out infinite}
+.cloud .cord{position:absolute;left:94px;top:0;width:2px;height:84px;background:#f1e8d6;box-shadow:0 0 0 .6px rgba(40,25,15,.45),1px 2px 3px rgba(20,10,5,.35)}
+.cloud img{position:absolute;left:0;top:52px;width:190px;transition:opacity .5s}
+.cloud .on{opacity:0}
+[data-theme=dark] .cloud .on{opacity:1}[data-theme=dark] .cloud .off{opacity:0}
+.cloud .off{filter:drop-shadow(3px 8px 8px rgba(30,15,10,.35))}
+.cloud:hover{animation-play-state:paused}
+.cloud:focus-visible{outline:2px solid var(--ink);outline-offset:-20px;border-radius:40px}
+.cloud.pull{animation:pull .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+@keyframes pull{0%{transform:translateY(0)}35%{transform:translateY(14px)}100%{transform:translateY(0)}}
+
+/* bottom bar: thumbnails + toolbar */
+.thumbs{position:absolute;left:0;right:0;top:620px;display:flex;justify-content:center;align-items:flex-end;gap:6px}
+.thumbs button{border:0;padding:0;background:none;cursor:pointer;height:46px;border-radius:3px;box-shadow:0 0 0 2px rgba(255,255,255,.75),0 3px 6px rgba(20,10,10,.35);transition:transform .2s}
+.thumbs img{height:46px;display:block;border-radius:3px}
+.thumbs button:hover{transform:translateY(-3px)}
+.thumbs button[aria-current=true]{transform:translateY(-6px);box-shadow:0 0 0 2.5px var(--ink),0 5px 10px rgba(20,10,10,.4)}
+.bar{position:absolute;left:0;right:0;top:688px;display:flex;justify-content:center;align-items:center;gap:12px}
+.bar button,.pill{height:44px;min-width:44px;border-radius:22px;border:1.5px solid var(--btn-line);background:var(--btn);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.bar svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bar .sep{width:1.5px;height:24px;background:var(--btn-line)}
+.pill{padding:0 18px;font-size:12.5px;cursor:default}
+.bar button:hover{border-color:var(--ink)}
+.bar button:focus-visible,.thumbs button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.instant *{transition:none!important}
+@media (prefers-reduced-motion:reduce){.cloud,.cloud.pull{animation:none}.bg,.lamp,.cloud img{transition:none}}
+</style>
+</head>
+<body>
+<div class="fit"><div class="stage" id="stage">
+  <div class="bg light"></div><div class="bg dark"></div>
+
+  <div class="pillow"><img src="../../public/stickers/pillow.webp" alt=""><h1>head in the clouds<small>vol. 01</small></h1></div>
+  <div class="date">14 july 2026</div>
+
+  <img class="stk" data-name="earphones" src="../../public/stickers/earphones.webp" alt="" style="left:154px;top:378px;width:280px;transform:rotate(0deg)">
+  <img class="lace" src="../../public/lace/lace-frame-desktop-light.webp" alt="">
+  <div class="book"><img src="../../content/raw/08-spider-girl-left.png" alt=""><img src="../../content/raw/08-spider-girl.png" alt="Ink drawing of a girl with spiders on her face"></div>
+  <div class="lamp"></div>
+
+  <!-- stickers tucked UNDER the notes -->
+  <img class="stk" data-name="cd" src="../../public/stickers/cd-clear.webp" alt="" style="left:1262px;top:186px;width:156px;transform:rotate(8deg)">
+  <img class="stk" data-name="waterlily" src="../../public/stickers/waterlily.webp" alt="" style="left:1176px;top:404px;width:146px;transform:rotate(-12deg)">
+
+  <!-- LEFT: margin notes on a torn notebook page -->
+  <svg class="note left" viewBox="-24 -24 348 340" aria-label="Notes about this drawing" role="group">
+    <image class="paper" data-kind="notes" href="../../public/notes/torn-notes-light.svg" x="-24" y="-24" width="348" height="340"/>
+    <text class="k" x="30" y="62">drawing</text>
+    <text class="v fit" x="30" y="91">spiders on my face</text>
+    <text class="k" x="30" y="122">learned</text>
+    <text class="v fit" x="30" y="151">heavy blacks frame light</text>
+    <text class="k" x="30" y="182">i'd redo</text>
+    <text class="v fit" x="30" y="211">the left hand</text>
+  </svg>
+
+  <!-- RIGHT: gallery label on a torn notebook page -->
+  <svg class="note right" viewBox="-24 -24 348 284" aria-label="About this drawing" role="group">
+    <image class="paper" data-kind="label" href="../../public/notes/torn-label-light.svg" x="-24" y="-24" width="348" height="284"/>
+    <text class="t fit" x="30" y="66">Spider girl</text>
+    <text class="k" x="30" y="97">medium</text><text class="rv" x="282" y="97" text-anchor="end">ink + wash</text>
+    <text class="k" x="30" y="127">time</text><text class="rv" x="282" y="127" text-anchor="end">2 hrs</text>
+    <text class="k" x="30" y="157">where</text><text class="rv" x="282" y="157" text-anchor="end">hostel desk</text>
+    <text class="k" x="30" y="187">sip</text><text class="rv" x="282" y="187" text-anchor="end">masala chai</text>
+  </svg>
+
+  <!-- stickers ON TOP -->
+  <img class="stk baked" data-name="dragonfly" src="../../public/stickers/dragonfly.webp" alt="" style="left:306px;top:30px;width:140px;transform:rotate(-38deg)">
+  <img class="stk" data-name="lily-pink" src="../../public/stickers/lily-pink.webp" alt="" style="left:250px;top:130px;width:88px;transform:rotate(-18deg)">
+  <img class="stk" data-name="ammonite" src="../../public/stickers/ammonite.webp" alt="" style="left:24px;top:388px;width:64px;transform:rotate(-18deg)">
+  <img class="stk" data-name="bow" src="../../public/stickers/bow-lace.webp" alt="" style="left:28px;top:560px;width:92px;transform:rotate(10deg)">
+  <img class="stk" data-name="star-sage" src="../../public/stickers/star-sage.webp" alt="" style="left:1078px;top:216px;width:54px;transform:rotate(14deg)">
+  <svg class="stk" data-name="paperclip" viewBox="0 0 24 64" style="left:1318px;top:212px;width:22px;transform:rotate(-14deg)" aria-hidden="true">
+    <defs><linearGradient id="clip" x1="0" x2="1"><stop offset="0" stop-color="#8d939c"/><stop offset=".45" stop-color="#f4f6f8"/><stop offset="1" stop-color="#9aa0a8"/></linearGradient></defs>
+    <path d="M8 18 V50 a5 5 0 0 0 10 0 V10 a8 8 0 0 0 -16 0 V48 a11 11 0 0 0 22 0 V22" fill="none" stroke="url(#clip)" stroke-width="2.6" stroke-linecap="round"/>
+  </svg>
+
+  <!-- cloud lamp on a cord: the theme switch -->
+  <button class="cloud" id="cloud" aria-label="Switch on the cloud lamp (dark mode)" aria-pressed="false">
+    <span class="cord"></span>
+    <img class="off" src="../../public/stickers/cloud-off.webp" alt=""><img class="on" src="../../public/stickers/cloud-on.webp" alt="">
+  </button>
+
+  <!-- bottom bar -->
+  <nav class="thumbs" id="thumbs" aria-label="Pages"></nav>
+  <div class="bar" role="toolbar" aria-label="Book controls">
+    <button aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <span class="sep"></span>
+    <span class="pill" id="pill">page 8 of 16</span>
+    <button aria-label="Grid view"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></button>
+    <button aria-label="Share this page"><svg viewBox="0 0 24 24"><path d="M12 4v11M8 8l4-4 4 4M6 13v5a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-5"/></svg></button>
+    <button aria-label="Zoom"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M11 8.5v5M8.5 11h5"/></svg></button>
+    <button aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M5 10v4h3l4 4V6L8 10z"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5M18.5 7a7 7 0 0 1 0 10"/></svg></button>
+    <span class="sep"></span>
+    <button aria-label="Next page"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+  </div>
+</div></div>
+<script>
+{
+  const root=document.documentElement, stage=document.getElementById('stage'), cloud=document.getElementById('cloud');
+  const fitStage=()=>{const s=Math.min(innerWidth/1440,innerHeight/810);stage.style.transform=`scale(${s})`;};
+  addEventListener('resize',fitStage); fitStage();
+
+  const thumbs=document.getElementById('thumbs'), current=8;
+  for(let i=1;i<=16;i++){
+    const b=document.createElement('button'), img=document.createElement('img');
+    img.src=`../../public/pages/${['01-cat-and-fish','02-sleeping-braids','03-koi-portrait','04-otter-and-flower','05-modernisation-girl','06-golden-hair','07-shadow-creature','08-spider-girl','09-face-in-the-hill','10-archer-dancer','11-globe-and-suitcase','12-save-your-tears','13-a-dreamer','14-rain-garden','15-pencil-curls','16-red-and-black'][i-1]}-thumb.webp`; img.alt='';
+    b.setAttribute('aria-label',`Go to page ${i}`); if(i===current) b.setAttribute('aria-current','true');
+    b.append(img); thumbs.append(b);
+  }
+
+  const setTheme=t=>{
+    root.dataset.theme=t;
+    document.querySelectorAll('image.paper').forEach(i=>i.setAttribute('href',`../../public/notes/torn-${i.dataset.kind}-${t}.svg`));
+    cloud.setAttribute('aria-pressed',String(t==='dark'));
+    cloud.setAttribute('aria-label',t==='dark'?'Switch off the cloud lamp (light mode)':'Switch on the cloud lamp (dark mode)');
+  };
+  cloud.addEventListener('click',()=>{
+    cloud.classList.remove('pull'); void cloud.offsetWidth; cloud.classList.add('pull');
+    setTimeout(()=>setTheme(root.dataset.theme==='dark'?'light':'dark'),160);
+  });
+  cloud.addEventListener('animationend',e=>{if(e.animationName==='pull')cloud.classList.remove('pull');});
+  if(location.hash==='#dark'){root.classList.add('instant');setTheme('dark');requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.remove('instant')));}
+
+  const fitText=()=>document.querySelectorAll('text.fit').forEach(t=>{
+    t.removeAttribute('textLength'); const max=282-Number(t.getAttribute('x'));
+    if(t.getComputedTextLength()>max){t.setAttribute('textLength',max);t.setAttribute('lengthAdjust','spacingAndGlyphs');}
+  });
+  (document.fonts?document.fonts.ready:Promise.resolve()).then(fitText);
+}
+</script>
+</body>
+</html>
