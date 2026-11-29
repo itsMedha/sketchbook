@@ -1,0 +1,289 @@
+{
+  "status": "FINAL, approved by Medha 30 Nov 2026; LAYOUT-v3.md is the source of truth",
+  "stage": {
+    "width": 1440,
+    "height": 810,
+    "scale": "min(vw/1440, vh/810), centred"
+  },
+  "theme": {
+    "attr": "html[data-theme=light|dark]",
+    "storageKey": "sketchbook:theme",
+    "default": "stored, else prefers-color-scheme, else light",
+    "tokens": {
+      "light": {
+        "--btn": "rgba(246,236,222,.66)",
+        "--btn-line": "rgba(58,48,44,.35)",
+        "--ink": "#3a302c",
+        "--num": "#1d2a55",
+        "--knob": "#fbf4e6",
+        "--glyph": "#9a7430"
+      },
+      "dark": {
+        "--btn": "rgba(16,20,40,.5)",
+        "--btn-line": "rgba(239,233,220,.45)",
+        "--ink": "#efe9dc",
+        "--num": "#fff6df",
+        "--knob": "#f3ead6",
+        "--glyph": "#3d4f86"
+      },
+      "both": {
+        "--pen": "#23315e",
+        "--pen-soft": "#5d6684"
+      }
+    }
+  },
+  "both": {
+    "background": {
+      "src": "backgrounds/bg-{theme}-desktop.webp",
+      "fit": "cover",
+      "themeCrossfadeMs": 600
+    },
+    "pagePill": {
+      "top": 24,
+      "right": 197,
+      "height": 36,
+      "padX": 18,
+      "font": "Space Mono 12.5px",
+      "text": {
+        "open": "page {n} of {total}",
+        "closedFront": "cover",
+        "closedBack": "back cover"
+      }
+    },
+    "themeSwitch": {
+      "left": 1255,
+      "top": 24,
+      "width": 88,
+      "height": 36,
+      "knob": 28,
+      "knobTravel": 51,
+      "ms": 350
+    },
+    "thumbnails": {
+      "top": 620,
+      "height": 46,
+      "gap": 6,
+      "currentRaise": 6,
+      "src": "pages/{name}-400.webp"
+    },
+    "toolbar": {
+      "top": 688,
+      "button": 44,
+      "gap": 12,
+      "items": [
+        "prev",
+        "|",
+        "grid",
+        "share",
+        "zoom",
+        "sound",
+        "|",
+        "next"
+      ],
+      "closed": {
+        "prev": "disabled",
+        "zoom": "hidden"
+      }
+    }
+  },
+  "open": {
+    "lace": {
+      "src": "lace/lace-frame-desktop-light.webp",
+      "left": 380,
+      "top": 60,
+      "width": 680,
+      "shadow": "drop-shadow(6px 12px 10px rgba(25,12,20,.35))"
+    },
+    "book": {
+      "left": 421,
+      "top": 101,
+      "width": 599,
+      "height": 459,
+      "padding": 10.5,
+      "background": "#96b8de",
+      "radius": 14,
+      "shadow": "0 16px 26px rgba(30,15,10,.35)",
+      "pages": "pages/{name}-2000.webp"
+    },
+    "dragonfly": {
+      "src": "stickers/dragonfly-ornate.webp",
+      "left": 338,
+      "top": 70,
+      "width": 136,
+      "rotate": 20
+    },
+    "leftCard": {
+      "what": "spread.label",
+      "src": "stickers/note-card.webp",
+      "left": 86,
+      "top": 312,
+      "width": 229,
+      "viewBox": "0 0 460 297",
+      "title": {
+        "font": "Caveat 700 46u",
+        "x": 158,
+        "baseline": 76,
+        "maxWidth": 196
+      },
+      "rows": {
+        "order": [
+          "medium",
+          "time",
+          "where",
+          "soundtrack",
+          "sip"
+        ],
+        "label": {
+          "font": "Space Mono 19u",
+          "letterSpacing": 0.6,
+          "x": 40,
+          "fill": "--pen-soft"
+        },
+        "value": {
+          "font": "Caveat 600 34u",
+          "anchor": "end",
+          "x": 420,
+          "fill": "--pen"
+        },
+        "leader": {
+          "gap": 10,
+          "dy": -6,
+          "stroke": "--pen-soft",
+          "opacity": 0.45,
+          "width": 1.6,
+          "dash": "1.5 5"
+        },
+        "upTo4": {
+          "firstBaseline": 136,
+          "step": 35
+        },
+        "five": {
+          "firstBaseline": 128,
+          "step": 30
+        }
+      },
+      "shadow": "drop-shadow(2px 7px 7px rgba(27,18,16,.38))"
+    },
+    "star": {
+      "src": "stickers/star-combined.svg",
+      "left": 78,
+      "top": 282,
+      "width": 84
+    },
+    "rightPage": {
+      "what": "spread.notes",
+      "src": "notes/notes-page.svg",
+      "left": 1108.2,
+      "top": 247.6,
+      "width": 247.5,
+      "viewBox": "0 0 1629 1843",
+      "rules": [
+        487,
+        608,
+        748,
+        889,
+        1029,
+        1169,
+        1310,
+        1450,
+        1591
+      ],
+      "baseline": "line - 24",
+      "headingLines": [
+        608,
+        889,
+        1169
+      ],
+      "statementLines": [
+        748,
+        1029,
+        1310
+      ],
+      "heading": {
+        "icon": "translate(245, baseline-62) scale(3.2)",
+        "iconStroke": 1.7,
+        "labelX": 338,
+        "font": "Space Mono 59u",
+        "letterSpacing": 2,
+        "fill": "--pen-soft",
+        "labels": {
+          "drawing": "drawing",
+          "learned": "learned",
+          "redo": "i'd redo"
+        }
+      },
+      "statement": {
+        "x": 245,
+        "font": "Caveat 600 112u",
+        "fill": "--pen",
+        "maxWidth": 1200
+      },
+      "textRendering": "geometricPrecision"
+    },
+    "fullBleed": "both notes dim to 35% until hovered (unchanged)"
+  },
+  "closed": {
+    "show": [
+      "background",
+      "tallLace",
+      "closedBook",
+      "elastic",
+      "pagePill",
+      "themeSwitch",
+      "thumbnails",
+      "toolbar"
+    ],
+    "hide": [
+      "dragonfly",
+      "leftCard",
+      "star",
+      "rightPage",
+      "any hint",
+      "anything on the cover"
+    ],
+    "tallLace": {
+      "src": "lace/lace-frame-closed.webp",
+      "left": 529.3,
+      "top": 60.3,
+      "width": 381.3,
+      "shadow": "same as open lace"
+    },
+    "closedBook": {
+      "left": 570,
+      "top": 101,
+      "width": 300,
+      "height": 459,
+      "front": "cover/cover-front.svg",
+      "back": "cover/cover-back.svg",
+      "shadow": "none",
+      "contentRaw": "Medha copies cover-front.png -> content/raw/cover.png and cover-back.png -> content/raw/back-cover.png"
+    },
+    "elastic": {
+      "component": "ElasticBand",
+      "color": "#1f5a52",
+      "atFractionOfWidth": 0.83,
+      "width": 13,
+      "wrapPx": 6,
+      "ribs": {
+        "count": 4,
+        "color": "#0b2a26",
+        "opacity": 0.5,
+        "width": 0.55
+      },
+      "shadow": "drop-shadow(1.6px 1px 1.3px rgba(19,33,58,.45))",
+      "look": "cover/sketchbook-front.svg"
+    },
+    "backCoverOutro": "no place in this design: ask Medha"
+  },
+  "transitions": {
+    "open": "band off -> cover turns (--cover-ms 1100) + book re-centres + tall lace crossfades to wide lace (same 1100ms) -> notes, star, dragonfly fade in (--panel-ms) -> write-on",
+    "close": "notes, star, dragonfly fade out -> cover turns + wide lace crossfades to tall lace",
+    "reducedMotion": "instant swap (or the existing 200ms crossfade); no switch slide"
+  },
+  "dark": {
+    "stickers": "drop-shadow(2px 5px 6px rgba(0,0,0,.45)) brightness(.9)",
+    "notes": "drop-shadow(2px 7px 8px rgba(0,0,0,.45)) brightness(.93)",
+    "cover": "brightness(.92)",
+    "lace": "same light file"
+  }
+}

@@ -40,8 +40,8 @@ describe('Toolbar', () => {
     expect(await screen.findByText('link copied')).toBeInTheDocument();
   });
 
-  it('only offers zoom while the book is open', () => {
+  it('only offers zoom while the book is open (the v3 desk hides it when closed)', () => {
     render(<App />);
-    expect(within(toolbar()).getByRole('button', { name: 'Zoom into the drawing' })).toBeDisabled();
+    expect(within(toolbar()).queryByRole('button', { name: 'Zoom into the drawing' })).toBeNull();
   });
 });

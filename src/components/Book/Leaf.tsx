@@ -12,6 +12,8 @@ interface LeafProps {
   paper: string;
   coverAlts: { front: string; back: string };
   pageW: number;
+  /** desktop v3: always load the largest image (the -2000 pages) */
+  largest?: boolean;
   /** the shared angle of the moving leaf */
   angle: MotionValue<number>;
   /** true when this leaf is the one moving (flip, drag or peek) */
@@ -19,7 +21,17 @@ interface LeafProps {
 }
 
 /** One physical sheet. At rest it lies at 0° (right) or -180° (left); while live it follows `angle`. */
-export function Leaf({ leaf, view, leafCount, paper, coverAlts, pageW, angle, live }: LeafProps) {
+export function Leaf({
+  leaf,
+  view,
+  leafCount,
+  paper,
+  coverAlts,
+  pageW,
+  angle,
+  live,
+  largest = false,
+}: LeafProps) {
   const j = leaf.index;
   const turned = isTurned(j, view);
   const showImage = showsImages(j, view);
@@ -52,6 +64,7 @@ export function Leaf({ leaf, view, leafCount, paper, coverAlts, pageW, angle, li
         eager={eager}
         highPriority={highPriority}
         pageW={pageW}
+        largest={largest}
         hidden={view !== j}
       >
         {live && <Shade angle={angle} side="front" />}
@@ -65,6 +78,7 @@ export function Leaf({ leaf, view, leafCount, paper, coverAlts, pageW, angle, li
         eager={eager}
         highPriority={highPriority}
         pageW={pageW}
+        largest={largest}
         hidden={view !== j + 1}
       >
         {live && <Shade angle={angle} side="back" />}

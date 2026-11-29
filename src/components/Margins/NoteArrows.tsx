@@ -52,12 +52,20 @@ export function NoteArrows() {
       };
       const next: (ArrowShape & { id: string })[] = [];
       for (const arrow of arrows) {
-        const note = stage?.querySelector(
-          `[data-testid="margin-left"] [data-note="${arrow.note}"] [data-note-text]`,
+        // Desktop v3: the note is on the right page, so the arrow leaves its left edge and runs left onto the
+        // book. Otherwise (the old margins) it leaves the note's right edge.
+        const onPage = stage?.querySelector(
+          `[data-testid="notes-page"] [data-note="${arrow.note}"] [data-note-text]`,
         );
+        const note =
+          onPage ??
+          stage?.querySelector(`[data-testid="margin-left"] [data-note="${arrow.note}"] [data-note-text]`);
         if (!note) continue;
         const n = note.getBoundingClientRect();
-        const from = { x: n.right - origin.left + GAP, y: n.top + n.height / 2 - origin.top };
+        const from = {
+          x: (onPage ? n.left - GAP : n.right + GAP) - origin.left,
+          y: n.top + n.height / 2 - origin.top,
+        };
         const to = pageTarget(bookRect, arrow.side, arrow.x, arrow.y);
         const id = `${spread.id}:${arrow.note}:${arrow.side}`;
         next.push({ ...arrowShape(from, to, id), id });

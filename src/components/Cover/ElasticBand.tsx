@@ -2,6 +2,10 @@ import { animate, motion, useMotionValue, useReducedMotion, useTransform, type P
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   BAND_ELASTIC,
+  BAND_POSITION,
+  BAND_POSITION_V3,
+  BAND_V3,
+  COVER_V3,
   BAND_SNAP_SPRING,
   BAND_SPRING_BACK,
   bandEndLag,
@@ -23,8 +27,12 @@ const SLACK = 80;
 /**
  * The elastic band holding the closed book shut (PLAN.md 9.1). Pull it sideways: past 70px it snaps off
  * and the book opens; short of that it springs back. It's also a button, so Enter / Space remove it.
+ *
+ * Given the desk scale (desktop, layout v3) it takes the v3 look: 13 stage px wide with four faint ribs, at
+ * 83% of the 300-wide cover, wrapping 6 stage px past the cover's top and bottom.
  */
-export function ElasticBand({ pageH }: { pageH: number }) {
+export function ElasticBand({ pageH, scale }: { pageH: number; scale?: number }) {
+  const v3 = scale !== undefined;
   const { book, dispatch, removeBand } = useBook();
   const reduced = useReducedMotion() ?? false;
   const { play } = useSound();
@@ -36,7 +44,13 @@ export function ElasticBand({ pageH }: { pageH: number }) {
   const rotate = useMotionValue(0);
   const opacity = useMotionValue(1);
   const scaleY = useTransform(x, bandStretch);
-  const height = pageH + 2 * WRAP;
+  const wrap = v3 ? (COVER_V3.overhangY + BAND_V3.wrap) * scale : WRAP;
+  const height = pageH + 2 * wrap;
+  const strokeWidth = v3 ? BAND_V3.width * scale : 10;
+  // Where the band's centre sits, measured from the cover leaf's left edge (the spine).
+  const centre = v3
+    ? `${(BAND_POSITION_V3 * COVER_V3.width - COVER_V3.overhangX) * scale}px`
+    : `${BAND_POSITION} * var(--page-w)`;
   const cx = SLACK + 5;
   const d = useTransform(x, (v) => bandPath(cx, height, bandEndLag(v)));
 
@@ -85,7 +99,7 @@ export function ElasticBand({ pageH }: { pageH: number }) {
   return (
     <motion.button
       type="button"
-      className={styles.band}
+      className={v3 ? `${styles.band} ${styles.v3}` : styles.band}
       aria-label="Remove elastic band"
       data-testid="elastic-band"
       data-snapping={snapping || undefined}
@@ -95,8 +109,13 @@ export function ElasticBand({ pageH }: { pageH: number }) {
         opacity,
         scaleY,
         height,
-        top: -WRAP,
-        left: `calc(var(--leaf-left, 50%) + 0.78 * var(--page-w) - ${cx}px)`,
+        top: -wrap,
+        left: `calc(var(--leaf-left, 50%) + ${centre} - ${cx}px)`,
+        ...(v3
+          ? {
+              filter: `drop-shadow(${1.6 * scale}px ${1 * scale}px ${1.3 * scale}px rgb(19 33 58 / 0.45))`,
+            }
+          : {}),
       }}
       drag={snapping ? false : 'x'}
       dragConstraints={{ left: 0, right: 0 }}
@@ -117,23 +136,44 @@ export function ElasticBand({ pageH }: { pageH: number }) {
     >
       <svg width={2 * SLACK + 10} height={height} aria-hidden className={styles.svg}>
         {/* keyboard focus ring: a cream outline around the band */}
-        <motion.path d={d} className={styles.ring} strokeWidth={16} strokeLinecap="round" fill="none" />
+        <motion.path
+          d={d}
+          className={styles.ring}
+          strokeWidth={strokeWidth + 6}
+          strokeLinecap="round"
+          fill="none"
+        />
         <motion.path
           d={d}
           className={styles.strip}
           stroke={book.cover.bandColor}
-          strokeWidth={10}
-          strokeLinecap="round"
+          strokeWidth={strokeWidth}
+          strokeLinecap={v3 ? 'butt' : 'round'}
           fill="none"
         />
-        {/* a thin sheen along one edge of the band */}
-        <motion.path
-          d={d}
-          stroke="rgb(255 255 255 / 0.22)"
-          strokeWidth={1.5}
-          fill="none"
-          transform="translate(-2.5 0)"
-        />
+        {v3 ? (
+          // four faint woven ribs along the band
+          BAND_V3.ribs.map((dx) => (
+            <motion.path
+              key={dx}
+              d={d}
+              stroke={BAND_V3.ribColor}
+              strokeOpacity={0.5}
+              strokeWidth={0.55 * scale}
+              fill="none"
+              transform={`translate(${dx * scale} 0)`}
+            />
+          ))
+        ) : (
+          // a thin sheen along one edge of the band
+          <motion.path
+            d={d}
+            stroke="rgb(255 255 255 / 0.22)"
+            strokeWidth={1.5}
+            fill="none"
+            transform="translate(-2.5 0)"
+          />
+        )}
       </svg>
     </motion.button>
   );

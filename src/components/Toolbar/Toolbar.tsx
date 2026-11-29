@@ -4,12 +4,14 @@ import { useBook } from '../../state/useBook';
 import { viewKind } from '../../state/view';
 import { useUi } from '../../ui/uiContext';
 import { PrevNext } from '../Book/PrevNext';
+import { useOnDesk } from '../Desk/deskContext';
 import { ToolIcon } from './ToolIcon';
 import styles from './Toolbar.module.css';
 
 /**
  * The control row under the book (PLAN.md 9.7): back, grid, share, zoom, sound, forward.
- * Round 40px icon buttons with labels and tooltips.
+ * Round 40px icon buttons with labels and tooltips. On the v3 desk: 44px frosted buttons, and while the
+ * book is closed the zoom button is hidden (LAYOUT-v3 → Toolbar).
  */
 export function Toolbar() {
   const { book, state } = useBook();
@@ -17,9 +19,10 @@ export function Toolbar() {
   const sound = useSound();
   const share = useShare(`${book.title} · ${book.volume}`);
   const open = viewKind(state.spread, state.openCount) === 'open';
+  const desk = useOnDesk();
 
   return (
-    <nav className={styles.toolbar} aria-label="Book controls">
+    <nav className={styles.toolbar} aria-label="Book controls" data-desk={desk || undefined}>
       <PrevNext position="prev" />
       <span className={styles.divider} aria-hidden />
       <button
@@ -43,17 +46,19 @@ export function Toolbar() {
       >
         <ToolIcon name="share" />
       </button>
-      <button
-        type="button"
-        className={styles.button}
-        data-toolbar="zoom"
-        data-tip="zoom in (Z)"
-        aria-label="Zoom into the drawing"
-        disabled={!open}
-        onClick={() => openOverlay('lightbox')}
-      >
-        <ToolIcon name="zoom" />
-      </button>
+      {(open || !desk) && (
+        <button
+          type="button"
+          className={styles.button}
+          data-toolbar="zoom"
+          data-tip="zoom in (Z)"
+          aria-label="Zoom into the drawing"
+          disabled={!open}
+          onClick={() => openOverlay('lightbox')}
+        >
+          <ToolIcon name="zoom" />
+        </button>
+      )}
       <button
         type="button"
         className={styles.button}

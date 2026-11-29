@@ -31,11 +31,13 @@ const openBook = async () => {
 };
 
 describe('App (book at rest)', () => {
-  it('starts closed on the cover with the intro in the margins', () => {
+  it('starts closed on the cover with nothing but the book (desktop v3: no intro)', () => {
     render(<App />);
     expect(pill()).toBe('cover');
     expect(bookEl()).toHaveAttribute('data-kind', 'closed-front');
-    expect(screen.getByTestId('margin-right')).toHaveTextContent(book.intro.right);
+    expect(screen.queryByText(book.intro.right)).toBeNull();
+    expect(screen.queryByTestId('label-card')).toBeNull();
+    expect(screen.queryByTestId('notes-page')).toBeNull();
     expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Remove elastic band' })).toBeInTheDocument();
   });
@@ -55,7 +57,9 @@ describe('App (book at rest)', () => {
       expect(bookEl()).toHaveAttribute('data-view', String(view));
     }
     expect(pill()).toBe('back cover');
-    await waitFor(() => expect(screen.getByTestId('margin-left')).toHaveTextContent(book.outro.message));
+    // The back cover shows only the book too (the outro is hidden on desktop for now).
+    await waitFor(() => expect(screen.queryByTestId('notes-page')).toBeNull());
+    expect(screen.queryByText(book.outro.message)).toBeNull();
     expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
 
     for (let view = openCount; view >= 0; view--) {
@@ -69,15 +73,20 @@ describe('App (book at rest)', () => {
     render(<App />);
     await openBook();
     const first = book.spreads[0];
-    expect(pill()).toBe(`page 1 of ${openCount}`);
-    if (first?.notes?.drawing) expect(await screen.findByText(first.notes.drawing)).toBeInTheDocument();
+    // The v3 desk pill counts the drawings' spreads, not the extra inside-back view.
+    expect(pill()).toBe(`page 1 of ${book.spreads.length}`);
+    // Desktop v3: the notes are on the right page, the label on the left card (both also as hidden text).
+    if (first?.notes?.drawing)
+      expect(
+        within(await screen.findByTestId('notes-page')).getAllByText(new RegExp(first.notes.drawing)).length,
+      ).toBeGreaterThan(0);
     if (first?.label)
       expect(
-        within(await screen.findByTestId('gallery-label')).getByText(first.label.title),
-      ).toBeInTheDocument();
+        within(await screen.findByTestId('label-card')).getAllByText(first.label.title).length,
+      ).toBeGreaterThan(0);
   });
 
-  it('splits a full-bleed image across facing pages and dims the margins', () => {
+  it('splits a full-bleed image across facing pages and dims the notes', async () => {
     const index = book.spreads.findIndex((s) => s.layout === 'full-bleed');
     expect(index).toBeGreaterThanOrEqual(0);
     render(<App initialView={index + 1} />);
@@ -89,9 +98,10 @@ describe('App (book at rest)', () => {
     expect(visible.map((img) => img.className).sort()).toEqual(
       [expect.stringContaining('half-left'), expect.stringContaining('half-right')].sort(),
     );
-    expect(screen.getByTestId('margin-left')).toHaveAttribute('data-dim', 'true');
-    // Title only on full-bleed spreads.
-    expect(screen.getByTestId('gallery-label').querySelector('dl')).toBeNull();
+    // Both paper notes step back to 35% until hovered.
+    const page = await screen.findByTestId('notes-page');
+    expect(page.querySelector('[data-dim]')).not.toBeNull();
+    expect((await screen.findByTestId('label-card')).querySelector('[data-dim]')).not.toBeNull();
   });
 
   it('marks only the two faces on top as visible to assistive tech', () => {

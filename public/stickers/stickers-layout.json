@@ -1,0 +1,130 @@
+{
+ "stage": {
+  "width": 1440,
+  "height": 810,
+  "note": "positions are in px on a 1440\u00d7810 design stage (same stage as docs/design/torn-notes-demo.html); scale everything with the stage"
+ },
+ "stickers": [
+  {
+   "name": "dragonfly",
+   "file": "dragonfly.webp",
+   "w": 156.0,
+   "rot": -38.0,
+   "layer": "over",
+   "aspect": 0.875,
+   "left": 262.0,
+   "top": 96.0
+  },
+  {
+   "name": "orchid",
+   "file": "orchid.webp",
+   "w": 118.0,
+   "rot": 14.0,
+   "layer": "over",
+   "aspect": 0.822,
+   "left": 231.0,
+   "top": 252.0
+  },
+  {
+   "name": "lily-pink",
+   "file": "lily-pink.webp",
+   "w": 116.0,
+   "rot": -22.0,
+   "layer": "over",
+   "aspect": 1.3233,
+   "left": 16.0,
+   "top": 489.0
+  },
+  {
+   "name": "earphones",
+   "file": "earphones.webp",
+   "w": 320,
+   "rot": 0,
+   "layer": "over",
+   "aspect": 1.4058,
+   "left": 191,
+   "top": 570,
+   "note": "cut from Medha's own photo; cables run off the bottom edge of the page, plug touches the lace bottom"
+  },
+  {
+   "name": "bow",
+   "file": "bow-lace.webp",
+   "w": 108.0,
+   "rot": 12.0,
+   "layer": "over",
+   "aspect": 0.7011,
+   "left": 1050.0,
+   "top": 108.0
+  },
+  {
+   "name": "star-blush",
+   "file": "star-blush.webp",
+   "w": 40.0,
+   "rot": -12.0,
+   "layer": "over",
+   "aspect": 0.95,
+   "left": 1332.0,
+   "top": 307.0
+  },
+  {
+   "name": "star-sage",
+   "file": "star-sage.webp",
+   "w": 54.0,
+   "rot": 14.0,
+   "layer": "over",
+   "aspect": 0.9444,
+   "left": 1371.0,
+   "top": 325.0
+  },
+  {
+   "name": "star-gold",
+   "file": "star-gold.webp",
+   "w": 30.0,
+   "rot": -6.0,
+   "layer": "over",
+   "aspect": 0.95,
+   "left": 1401.0,
+   "top": 388.0
+  },
+  {
+   "name": "waterlily",
+   "file": "waterlily.webp",
+   "w": 170.0,
+   "rot": -12.0,
+   "layer": "under",
+   "aspect": 1.1206,
+   "left": 1065.0,
+   "top": 505.0
+  },
+  {
+   "name": "cd",
+   "file": "cd-clear.webp",
+   "w": 196.0,
+   "rot": 8.0,
+   "layer": "under",
+   "aspect": 1.0,
+   "left": 1244.0,
+   "top": 544.0
+  },
+  {
+   "name": "ammonite",
+   "file": "ammonite.webp",
+   "w": 74.0,
+   "rot": -18.0,
+   "layer": "over",
+   "aspect": 1.1622,
+   "left": 1179.0,
+   "top": 699.0
+  },
+  {
+   "name": "tiger-lily",
+   "file": "lily-magenta.webp",
+   "w": 96.0,
+   "rot": 24.0,
+   "layer": "over",
+   "aspect": 0.9375,
+   "left": 1044.0,
+   "top": 707.0
+  }
+ ]
+}

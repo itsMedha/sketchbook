@@ -1,0 +1,25 @@
+/* LAYOUT-v3: top 24, right edge 197 from the stage's right, 36 tall, padding 0 18. Frosted. */
+.pill {
+  position: absolute;
+  top: calc(var(--s) * 24px);
+  right: calc(var(--s) * 197px);
+  height: calc(var(--s) * 36px);
+  margin: 0;
+  padding: 0 calc(var(--s) * 18px);
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--btn-line);
+  border-radius: calc(var(--s) * 18px);
+  background: var(--btn);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--ink);
+  font: calc(var(--s) * 12.5px) var(--font-mono);
+  white-space: nowrap;
+  z-index: 50;
+}
+
+.num {
+  font-weight: 400;
+  color: var(--num);
+}

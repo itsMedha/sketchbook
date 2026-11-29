@@ -1,0 +1,35 @@
+/* The whole desktop viewport. Positions inside .stage are stage px × --s (LAYOUT-v3). */
+.desk {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #151311;
+}
+
+/* The photos fill the viewport (full bleed), not just the stage, so there are never bars at the edges. */
+.bg {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  transition: opacity var(--theme-ms) ease;
+}
+
+.dark {
+  opacity: 0;
+}
+
+:global(html[data-theme='dark']) .dark {
+  opacity: 1;
+}
+
+:global(html[data-theme='dark']) .light {
+  opacity: 0;
+}
+
+.stage {
+  position: absolute;
+  overflow: hidden;
+  color: var(--ink);
+}

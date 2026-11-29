@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Torn notes preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Instrument+Serif:ital@0;1&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE   warm, handmade, quiet: a real desk at golden hour or lamplight
+IDEA    a sketchbook spread on lace, with torn notebook scraps taped beside it
+PICTURE the full page as it will ship, at 1440×810 design size, scaled to fit
+COLOUR  the photo backgrounds lead; ivory paper, blue-ink handwriting, warm gold
+TYPE    Caveat (handwriting), Space Mono (labels), Instrument Serif (title)
+*/
+:root{--ink:#3a302c;--muted:#6e5f58;--card:rgba(246,236,222,.62);--pen:#23315e;--pen-soft:#5d6684}
+:root[data-theme=dark]{--ink:#efe9dc;--muted:#c8c3b9;--card:transparent;--pen:#1f2b52;--pen-soft:#4f5874}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#151311;overflow:hidden}
+.fit{position:fixed;inset:0;display:grid;place-items:center}
+.stage{position:relative;width:1440px;height:810px;transform-origin:center;overflow:hidden;font-family:'Space Mono',monospace;color:var(--ink)}
+.bg{position:absolute;inset:0;background:center/cover no-repeat;transition:opacity .6s}
+.bg.light{background-image:url(../../public/backgrounds/bg-light-desktop.webp)}.bg.dark{background-image:url(../../public/backgrounds/bg-dark-desktop.webp);opacity:0}
+[data-theme=dark] .chip{backdrop-filter:none;-webkit-backdrop-filter:none}
+[data-theme=dark] .bg.dark{opacity:1}[data-theme=dark] .bg.light{opacity:0}
+.corner{position:absolute;inset:0;pointer-events:none;background:radial-gradient(460px 520px at 100% 0,rgba(40,22,24,.38),rgba(40,22,24,0) 70%);transition:opacity .6s}
+[data-theme=dark] .corner{opacity:0}
+.lamp{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 45% 55% at 50% 54%,rgba(255,204,140,.28),rgba(255,204,140,0) 70%);mix-blend-mode:screen;opacity:0;transition:opacity .6s}
+[data-theme=dark] .lamp{opacity:1}
+.chip{position:absolute;top:22px;padding:8px 18px;border-radius:18px;background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:background .6s}
+.title{left:28px;font:italic 26px/1.2 'Instrument Serif',serif}
+.date{left:50%;transform:translateX(-50%);font:600 25px/1.2 Caveat,cursive}
+.pill{right:156px;font-size:12px}.pill span{display:inline-block;border:1.5px solid var(--ink);border-radius:14px;padding:3px 12px}
+.lace{position:absolute;left:331px;top:131px;width:777px;transition:opacity .6s;filter:drop-shadow(6px 12px 10px rgba(25,12,20,.35))}
+.book{position:absolute;left:378px;top:178px;width:684px;height:524px;padding:12px;background:#96b8de;border-radius:16px;display:flex;box-shadow:0 18px 30px rgba(30,15,10,.35)}
+.book img{width:50%;height:100%;display:block}
+.book::after{content:"";position:absolute;left:calc(50% - 30px);top:12px;width:60px;bottom:12px;background:linear-gradient(90deg,transparent,rgba(40,30,20,.22),transparent);pointer-events:none}
+.note{position:absolute;width:290px;height:auto;overflow:visible;transition:transform .3s}
+.note.left{left:24px;top:272px;transform:rotate(-2.2deg)}
+.note.right{left:1118px;top:340px;width:296px;transform:rotate(2deg)}
+.note text{fill:var(--pen)}
+.note .k{font:11px 'Space Mono',monospace;fill:var(--pen-soft);letter-spacing:.3px}
+.note .v{font:600 25px Caveat,cursive}
+.note .t{font:700 33px Caveat,cursive}
+.note .rv{font:600 23px Caveat,cursive}
+.chain{position:absolute;right:58px;top:0;height:270px;border:0;padding:0;background:none;cursor:pointer;transform-origin:top center;animation:sway 5s ease-in-out infinite}
+.chain img{height:100%;display:block;transition:opacity .25s}
+.chain .night{position:absolute;top:0;left:50%;height:93.7%;transform:translateX(-50%);opacity:0}
+[data-theme=dark] .chain .night{opacity:1}[data-theme=dark] .chain .day{opacity:0}
+.chain .day{filter:drop-shadow(14px 12px 4px rgba(40,18,12,.5))}
+.chain .night{filter:drop-shadow(0 0 12px rgba(255,214,150,.45))}
+.chain:hover{animation-play-state:paused}
+.chain:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.chain.pull{animation:pull .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes sway{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+@keyframes pull{0%{transform:scaleY(1)}35%{transform:scaleY(1.07) translateY(8px)}100%{transform:scaleY(1)}}
+.stk{position:absolute;pointer-events:none;height:auto;filter:drop-shadow(2px 5px 5px rgba(30,15,10,.32));transition:filter .6s}
+.stk.baked{filter:none}
+[data-theme=dark] .stk{filter:drop-shadow(2px 5px 6px rgba(0,0,0,.45)) brightness(.9)}
+[data-theme=dark] .stk.baked{filter:brightness(.92)}
+.hint{position:absolute;left:20px;bottom:12px;font-size:12px;color:#efe9dc;opacity:.8}
+.instant *{transition:none!important}
+@media (prefers-reduced-motion:reduce){.chain,.chain.pull{animation:none}.bg,.lace,.lamp,.corner{transition:none}}
+</style>
+</head>
+<body>
+<div class="fit"><div class="stage" id="stage">
+  <div class="bg light"></div><div class="bg dark"></div><div class="corner"></div>
+  <div class="chip title">head in the clouds · vol. 01</div>
+  <div class="chip date">14 july 2026</div>
+  <div class="chip pill"><span>page 8 of 16</span></div>
+  <img class="lace light" src="../../public/lace/lace-frame-desktop-light.webp" alt="">
+  <div class="book"><img src="../../content/raw/08-spider-girl-left.png" alt=""><img src="../../content/raw/08-spider-girl.png" alt="Ink drawing of a girl with spiders on her face"></div>
+  <div class="lamp"></div>
+
+  <!-- stickers tucked UNDER the notes -->
+  <img class="stk" data-name="waterlily" src="../../public/stickers/waterlily.webp" alt="" style="left:1065px;top:505px;width:170px;transform:rotate(-12deg)">
+  <img class="stk" data-name="cd" src="../../public/stickers/cd-clear.webp" alt="" style="left:1244px;top:544px;width:196px;transform:rotate(8deg)">
+
+  <!-- LEFT: margin notes on a torn notebook page. Paper lines (viewBox units): 66 96 126 156 186 216 246 276 -->
+  <svg class="note left" viewBox="-24 -24 348 340" aria-label="Notes about this drawing" role="group">
+    <image class="paper" data-kind="notes" href="../../public/notes/torn-notes-light.svg" x="-24" y="-24" width="348" height="340"/>
+    <text class="k" x="30" y="62">drawing</text>
+    <text class="v fit" x="30" y="91">spiders on my face</text>
+    <text class="k" x="30" y="122">learned</text>
+    <text class="v fit" x="30" y="151">heavy blacks frame light</text>
+    <text class="k" x="30" y="182">i'd redo</text>
+    <text class="v fit" x="30" y="211">the left hand</text>
+  </svg>
+
+  <!-- RIGHT: gallery label on a torn notebook page. Paper lines: 72 102 132 162 192 -->
+  <svg class="note right" viewBox="-24 -24 348 284" aria-label="About this drawing" role="group">
+    <image class="paper" data-kind="label" href="../../public/notes/torn-label-light.svg" x="-24" y="-24" width="348" height="284"/>
+    <text class="t fit" x="30" y="66">Spider girl</text>
+    <text class="k" x="30" y="97">medium</text><text class="rv" x="282" y="97" text-anchor="end">ink + wash</text>
+    <text class="k" x="30" y="127">time</text><text class="rv" x="282" y="127" text-anchor="end">2 hrs</text>
+    <text class="k" x="30" y="157">where</text><text class="rv" x="282" y="157" text-anchor="end">hostel desk</text>
+    <text class="k" x="30" y="187">sip</text><text class="rv" x="282" y="187" text-anchor="end">masala chai</text>
+  </svg>
+
+  <!-- stickers ON TOP of the notes -->
+  <img class="stk baked" data-name="dragonfly" src="../../public/stickers/dragonfly.webp" alt="" style="left:262px;top:96px;width:156px;transform:rotate(-38deg)">
+  <img class="stk" data-name="orchid" src="../../public/stickers/orchid.webp" alt="" style="left:231px;top:252px;width:118px;transform:rotate(14deg)">
+  <img class="stk" data-name="lily-pink" src="../../public/stickers/lily-pink.webp" alt="" style="left:16px;top:489px;width:116px;transform:rotate(-22deg)">
+  <img class="stk" data-name="earphones" src="../../public/stickers/earphones.webp" alt="" style="left:191px;top:570px;width:320px;transform:rotate(0deg)">
+  <img class="stk" data-name="bow" src="../../public/stickers/bow-lace.webp" alt="" style="left:1050px;top:108px;width:108px;transform:rotate(12deg)">
+  <img class="stk" data-name="star-blush" src="../../public/stickers/star-blush.webp" alt="" style="left:1332px;top:307px;width:40px;transform:rotate(-12deg)">
+  <img class="stk" data-name="star-sage" src="../../public/stickers/star-sage.webp" alt="" style="left:1371px;top:325px;width:54px;transform:rotate(14deg)">
+  <img class="stk" data-name="star-gold" src="../../public/stickers/star-gold.webp" alt="" style="left:1401px;top:388px;width:30px;transform:rotate(-6deg)">
+  <img class="stk" data-name="ammonite" src="../../public/stickers/ammonite.webp" alt="" style="left:1179px;top:699px;width:74px;transform:rotate(-18deg)">
+  <img class="stk" data-name="tiger-lily" src="../../public/stickers/lily-magenta.webp" alt="" style="left:1044px;top:707px;width:96px;transform:rotate(24deg)">
+
+  <button class="chain" id="chain" aria-label="Switch to dark mode" aria-pressed="false">
+    <img class="day" src="../../public/charm-chain/charm-chain-day.webp" alt=""><img class="night" src="../../public/charm-chain/charm-chain-night.webp" alt="">
+  </button>
+  <div class="hint">pull the chain</div>
+</div></div>
+<script>
+{
+  const root=document.documentElement, stage=document.getElementById('stage'), chain=document.getElementById('chain');
+  const fitStage=()=>{const s=Math.min(innerWidth/1440,innerHeight/810);stage.style.transform=`scale(${s})`;};
+  addEventListener('resize',fitStage); fitStage();
+  const setTheme=t=>{
+    root.dataset.theme=t;
+    document.querySelectorAll('image.paper').forEach(i=>i.setAttribute('href',`../../public/notes/torn-${i.dataset.kind}-${t}.svg`));
+    chain.setAttribute('aria-pressed',String(t==='dark'));
+    chain.setAttribute('aria-label',t==='dark'?'Switch to light mode':'Switch to dark mode');
+  };
+  chain.addEventListener('click',()=>{
+    chain.classList.remove('pull'); void chain.offsetWidth; chain.classList.add('pull');
+    setTimeout(()=>setTheme(root.dataset.theme==='dark'?'light':'dark'),160);
+  });
+  chain.addEventListener('animationend',e=>{if(e.animationName==='pull')chain.classList.remove('pull');});
+  // shrink any handwritten line that would run past the paper's right edge
+  const fitText=()=>document.querySelectorAll('text.fit').forEach(t=>{
+    t.removeAttribute('textLength'); const max=282-Number(t.getAttribute('x'));
+    if(t.getComputedTextLength()>max){t.setAttribute('textLength',max);t.setAttribute('lengthAdjust','spacingAndGlyphs');}
+  });
+  if(location.hash==='#dark'){root.classList.add('instant');setTheme('dark');requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.remove('instant')));}
+  (document.fonts?document.fonts.ready:Promise.resolve()).then(fitText);
+}
+</script>
+</body>
+</html>

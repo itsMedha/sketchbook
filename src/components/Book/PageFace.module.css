@@ -7,8 +7,10 @@
   backface-visibility: hidden;
 }
 
-.cover {
-  background-color: var(--cover-sky);
+/* Covers are cut-out photos with their own rounded fore-edge: nothing behind them, no clipping radius. */
+.face.cover {
+  border-radius: 0;
+  background-color: transparent;
 }
 
 /* The back face sits behind the front; once the leaf turns it faces the viewer, unmirrored. */

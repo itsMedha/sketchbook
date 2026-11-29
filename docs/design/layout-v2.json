@@ -1,0 +1,147 @@
+{
+ "stage": {
+  "width": 1440,
+  "height": 810
+ },
+ "layout": {
+  "pillow": {
+   "file": "pillow.webp",
+   "left": 24,
+   "top": 16,
+   "w": 216,
+   "note": "name tag: 'head in the clouds' / 'vol. 01' set in live text on top"
+  },
+  "cloud-lamp": {
+   "files": [
+    "cloud-off.webp",
+    "cloud-on.webp"
+   ],
+   "left": 1226,
+   "top": 52,
+   "w": 190,
+   "cord": {
+    "x": 1320,
+    "from": 0,
+    "to": 84
+   },
+   "note": "theme switch; off = light mode, on = dark mode"
+  },
+  "paperclip": {
+   "left": 1318,
+   "top": 212,
+   "w": 22,
+   "rot": -14,
+   "note": "inline SVG, see demo"
+  },
+  "lace": {
+   "left": 380,
+   "top": 60,
+   "w": 680
+  },
+  "book": {
+   "left": 421,
+   "top": 101,
+   "w": 599,
+   "h": 459
+  },
+  "note-left": {
+   "left": 52,
+   "top": 170,
+   "w": 256,
+   "rot": -2.2
+  },
+  "note-right": {
+   "left": 1100,
+   "top": 236,
+   "w": 256,
+   "rot": 2
+  },
+  "date": {
+   "centerX": 720,
+   "top": 14
+  },
+  "thumbs": {
+   "top": 620,
+   "h": 46,
+   "gap": 6
+  },
+  "toolbar": {
+   "top": 688,
+   "button": 44
+  }
+ },
+ "stickers": [
+  {
+   "name": "earphones",
+   "file": "earphones.webp",
+   "left": 154,
+   "top": 378,
+   "w": 280,
+   "rot": 0.0,
+   "layer": "under"
+  },
+  {
+   "name": "cd",
+   "file": "cd-clear.webp",
+   "left": 1262,
+   "top": 186,
+   "w": 156,
+   "rot": 8.0,
+   "layer": "under"
+  },
+  {
+   "name": "waterlily",
+   "file": "waterlily.webp",
+   "left": 1176,
+   "top": 404,
+   "w": 146,
+   "rot": -12.0,
+   "layer": "under"
+  },
+  {
+   "name": "dragonfly",
+   "file": "dragonfly.webp",
+   "left": 306,
+   "top": 30,
+   "w": 140,
+   "rot": -38.0,
+   "layer": "over"
+  },
+  {
+   "name": "lily-pink",
+   "file": "lily-pink.webp",
+   "left": 250,
+   "top": 130,
+   "w": 88,
+   "rot": -18.0,
+   "layer": "over"
+  },
+  {
+   "name": "ammonite",
+   "file": "ammonite.webp",
+   "left": 24,
+   "top": 388,
+   "w": 64,
+   "rot": -18.0,
+   "layer": "over"
+  },
+  {
+   "name": "bow",
+   "file": "bow-lace.webp",
+   "left": 28,
+   "top": 560,
+   "w": 92,
+   "rot": 10.0,
+   "layer": "over"
+  },
+  {
+   "name": "star-sage",
+   "file": "star-sage.webp",
+   "left": 1078,
+   "top": 216,
+   "w": 54,
+   "rot": 14.0,
+   "layer": "over"
+  }
+ ]
+}

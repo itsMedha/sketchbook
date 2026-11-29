@@ -5,6 +5,7 @@ import {
   leafDistance,
   leafZIndex,
   loadsEagerly,
+  deskPill,
   pillText,
   showsImages,
   viewKind,
@@ -86,5 +87,19 @@ describe('pillText', () => {
     expect(pillText(0, OPEN)).toBe('cover');
     expect(pillText(7, OPEN)).toBe('page 7 of 11');
     expect(pillText(OPEN + 1, OPEN)).toBe('back cover');
+  });
+});
+
+describe('deskPill', () => {
+  // 16 drawings → 17 open views (the last is the inside back), 18 = back cover.
+  it('counts the drawings, not the open views', () => {
+    expect(deskPill(8, 17, 16)).toEqual({ kind: 'page', n: 8, total: 16 });
+    expect(deskPill(16, 17, 16)).toEqual({ kind: 'page', n: 16, total: 16 });
+  });
+
+  it('names the covers and the inside back', () => {
+    expect(deskPill(0, 17, 16)).toEqual({ kind: 'text', text: 'cover' });
+    expect(deskPill(17, 17, 16)).toEqual({ kind: 'text', text: 'inside back' });
+    expect(deskPill(18, 17, 16)).toEqual({ kind: 'text', text: 'back cover' });
   });
 });

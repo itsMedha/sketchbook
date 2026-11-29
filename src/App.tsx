@@ -1,6 +1,8 @@
 import { useCallback, useRef, type CSSProperties } from 'react';
 import { Book } from './components/Book/Book';
 import { ClosedBook } from './components/Cover/ClosedBook';
+import { Desk } from './components/Desk/Desk';
+import { DeskLayout } from './components/Desk/DeskLayout';
 import { OpenHint } from './components/Cover/OpenHint';
 import { GridView } from './components/GridView/GridView';
 import { Lightbox } from './components/Lightbox/Lightbox';
@@ -17,6 +19,7 @@ import { TopBar } from './components/TopBar/TopBar';
 import { book } from './content/book';
 import { spreadCount } from './content/derive';
 import { useBookSize } from './hooks/useBookSize';
+import { useDesignStage } from './hooks/useDesignStage';
 import { initialViewFromLocation, useHashRoute } from './hooks/useHashRoute';
 import { useKeyboard } from './hooks/useKeyboard';
 import { useMediaQuery } from './hooks/useMediaQuery';
@@ -46,11 +49,15 @@ function Shortcuts() {
 }
 
 export default function App({ initialView }: { initialView?: number }) {
-  const { pageW, pageH } = useBookSize(book.aspectRatio);
-  const vars = { '--page-w': `${pageW}px`, '--page-h': `${pageH}px` } as CSSProperties;
   // Below 1000px the book shows one page at a time (PLAN.md 10). Switching modes remounts the book at
   // the same spread (and keeps the band on if it was).
   const mode = useMediaQuery('(max-width: 999.98px)') ? 'single' : 'spread';
+  // Desktop (layout v3) lives on the scaled 1440×810 design stage.
+  const desk = mode === 'spread';
+  const box = useDesignStage();
+  // Phones size the book from the window; the desk sizes it from the stage (DeskLayout).
+  const { pageW, pageH } = useBookSize(book.aspectRatio);
+  const vars = { '--page-w': `${pageW}px`, '--page-h': `${pageH}px` } as CSSProperties;
   const first = useRef(initialView ?? initialViewFromLocation(spreadCount(book)));
   const place = useRef<{ view: number; bandOff: boolean } | null>(null);
   const onSettle = useCallback((view: number, bandOff: boolean) => {
@@ -64,27 +71,37 @@ export default function App({ initialView }: { initialView?: number }) {
         <SoundProvider>
           <MarginsProvider>
             <Shortcuts />
-            <Stage
-              aria-label={`${book.title}, ${book.volume}`}
-              style={vars}
-              deepLink={initialView === undefined && first.current !== undefined}
-              top={<TopBar />}
-              left={<LeftMargin />}
-              right={<RightMargin />}
-              centre={
-                <>
-                  <ClosedBook>
-                    <Book pageW={pageW} pageH={pageH} />
-                  </ClosedBook>
-                  <OpenHint />
-                  <MobileCard />
-                  <Timeline />
-                  <Toolbar />
-                </>
-              }
-            >
-              <NoteArrows />
-            </Stage>
+            {desk ? (
+              <Desk box={box}>
+                <DeskLayout
+                  aria-label={`${book.title}, ${book.volume}`}
+                  s={box.s}
+                  deepLink={initialView === undefined && first.current !== undefined}
+                />
+              </Desk>
+            ) : (
+              <Stage
+                aria-label={`${book.title}, ${book.volume}`}
+                style={vars}
+                deepLink={initialView === undefined && first.current !== undefined}
+                top={<TopBar />}
+                left={<LeftMargin />}
+                right={<RightMargin />}
+                centre={
+                  <>
+                    <ClosedBook>
+                      <Book pageW={pageW} pageH={pageH} />
+                    </ClosedBook>
+                    <OpenHint />
+                    <MobileCard />
+                    <Timeline />
+                    <Toolbar />
+                  </>
+                }
+              >
+                <NoteArrows />
+              </Stage>
+            )}
             <GridView />
             <Lightbox />
             <Toast />

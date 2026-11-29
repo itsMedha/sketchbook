@@ -46,3 +46,31 @@
 .book[data-mode='single'] {
   width: var(--page-w);
 }
+
+/* ---- layout v3 (desktop) ---- */
+
+/* The open book's blue cloth border: 10.5 stage px around the two pages, with the book's shadow.
+   It fades in as the cover opens and out as it closes; the closed cover has no frame and no shadow. */
+.frame {
+  position: absolute;
+  inset: calc(var(--s) * -10.5px);
+  border-radius: calc(var(--s) * 14px);
+  background: var(--book-blue);
+  box-shadow: 0 calc(var(--s) * 16px) calc(var(--s) * 26px) rgb(30 15 10 / 0.35);
+  opacity: 0;
+  transition: opacity var(--cover-ms) var(--ease-page);
+  pointer-events: none;
+}
+
+.book[data-frame='shown'] .frame {
+  opacity: 1;
+}
+
+/* The cover art fills a 300 × 459 box: 5.5 stage px past the page on each side, 10.5 above and below. */
+.book[data-desk] [data-face='cover'] {
+  inset: calc(var(--s) * -10.5px) calc(var(--s) * -5.5px);
+}
+
+:global(html[data-theme='dark']) .book[data-desk] [data-face='cover'] img {
+  filter: brightness(0.92);
+}

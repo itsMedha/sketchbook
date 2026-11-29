@@ -1,0 +1,94 @@
+/* LAYOUT-v3: left 1255, top 24, 88 × 36 stage px; knob 28, travel 51. */
+.switch {
+  position: absolute;
+  left: calc(var(--s) * 1255px);
+  top: calc(var(--s) * 24px);
+  width: calc(var(--s) * 88px);
+  height: calc(var(--s) * 36px);
+  padding: 0;
+  border: 1.5px solid var(--btn-line);
+  border-radius: calc(var(--s) * 18px);
+  background: var(--btn);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--ink);
+  cursor: pointer;
+  z-index: 50;
+}
+
+.switch:hover {
+  border-color: var(--ink);
+}
+
+.switch:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.switch svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* the faint sun and moon on the track */
+.hint {
+  position: absolute;
+  top: 50%;
+  width: calc(var(--s) * 16px);
+  height: calc(var(--s) * 16px);
+  margin-top: calc(var(--s) * -8px);
+  opacity: 0.55;
+}
+
+.hintSun {
+  left: calc(var(--s) * 11px);
+}
+
+.hintMoon {
+  right: calc(var(--s) * 11px);
+}
+
+.knob {
+  position: absolute;
+  left: calc(var(--s) * 3px);
+  top: 50%;
+  width: calc(var(--s) * 28px);
+  height: calc(var(--s) * 28px);
+  margin-top: calc(var(--s) * -14px);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--knob);
+  box-shadow:
+    0 2px 5px rgb(20 10 5 / 0.35),
+    inset 0 -1px 2px rgb(120 90 50 / 0.18);
+  transition: transform var(--switch-ms) var(--ease-overshoot);
+}
+
+.knob[data-dark] {
+  transform: translateX(calc(var(--s) * 51px));
+}
+
+/* .knob .glyph outranks .switch svg, so the glyph takes its own colour */
+.knob .glyph {
+  position: absolute;
+  width: calc(var(--s) * 17px);
+  height: calc(var(--s) * 17px);
+  stroke: var(--glyph);
+  transition: opacity calc(var(--switch-ms) * 0.7) ease;
+}
+
+.glyphMoon {
+  opacity: 0;
+}
+
+.knob[data-dark] .glyphMoon {
+  opacity: 1;
+}
+
+.knob[data-dark] .glyphSun {
+  opacity: 0;
+}
