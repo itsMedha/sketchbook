@@ -1,0 +1,130 @@
+/* LAYOUT-v3 → Open state. Positions are stage px × --s; text sizes are in each SVG's own viewBox units. */
+
+.card {
+  position: absolute;
+  left: calc(var(--s) * 86px);
+  top: calc(var(--s) * 312px);
+  width: calc(var(--s) * 229px);
+}
+
+.page {
+  position: absolute;
+  left: calc(var(--s) * 1108.2px);
+  top: calc(var(--s) * 247.6px);
+  width: calc(var(--s) * 247.5px);
+}
+
+.paper {
+  transition: opacity var(--panel-ms) ease;
+}
+
+.card .paper {
+  filter: drop-shadow(calc(var(--s) * 2px) calc(var(--s) * 7px) calc(var(--s) * 7px) rgb(27 18 16 / 0.38));
+}
+
+:global(html[data-theme='dark']) .card .paper,
+:global(html[data-theme='dark']) .page .paper {
+  filter: drop-shadow(calc(var(--s) * 2px) calc(var(--s) * 7px) calc(var(--s) * 8px) rgb(0 0 0 / 0.45))
+    brightness(0.93);
+}
+
+/* Full-bleed spreads: both notes step back until hovered (today's behaviour). */
+.paper[data-dim] {
+  opacity: 0.35;
+}
+
+.paper[data-dim]:hover {
+  opacity: 1;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Without geometricPrecision Chrome rounds the tiny font sizes and the text drifts off the ruled lines. */
+.svg text {
+  fill: var(--pen);
+  text-rendering: geometricPrecision;
+  white-space: pre;
+}
+
+/* ---- left card (viewBox 460 × 297) ---- */
+.cardTitle {
+  font: 700 46px var(--font-hand);
+}
+
+/* .svg .cardKey outranks .svg text, so the soft ink wins */
+.svg .cardKey {
+  font: 19px var(--font-mono);
+  letter-spacing: 0.6px;
+  fill: var(--pen-soft);
+}
+
+.cardValue {
+  font: 600 34px var(--font-hand);
+}
+
+.leader {
+  stroke: var(--pen-soft);
+  stroke-opacity: 0.45;
+  stroke-width: 1.6;
+  stroke-dasharray: 1.5 5;
+  stroke-linecap: round;
+}
+
+/* ---- right page (viewBox 1629 × 1843) ---- */
+.svg .pageKey {
+  font: 59px var(--font-mono);
+  letter-spacing: 2px;
+  fill: var(--pen-soft);
+}
+
+.pageText {
+  font: 600 112px var(--font-hand);
+}
+
+.icon {
+  fill: none;
+  stroke: var(--pen-soft);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---- stickers: open only ---- */
+.sticker {
+  position: absolute;
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(calc(var(--s) * 2px) calc(var(--s) * 5px) calc(var(--s) * 5px) rgb(30 15 10 / 0.32));
+}
+
+:global(html[data-theme='dark']) .sticker {
+  filter: drop-shadow(calc(var(--s) * 2px) calc(var(--s) * 5px) calc(var(--s) * 6px) rgb(0 0 0 / 0.45))
+    brightness(0.9);
+}
+
+.star {
+  left: calc(var(--s) * 78px);
+  top: calc(var(--s) * 282px);
+  width: calc(var(--s) * 84px);
+}
+
+.dragonfly {
+  left: calc(var(--s) * 338px);
+  top: calc(var(--s) * 70px);
+  width: calc(var(--s) * 136px);
+  rotate: 20deg;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -17,6 +17,7 @@ async function bandCentre(page: Page) {
 
 test('the full journey: band → open → flip to the end → back cover → flip back → front cover', async ({
   page,
+  isMobile,
 }) => {
   test.setTimeout(120_000);
   await page.goto('./');
@@ -37,7 +38,9 @@ test('the full journey: band → open → flip to the end → back cover → fli
   }
   await expect(book(page)).toHaveAttribute('data-kind', 'closed-back');
   await expect(page.getByTestId('page-pill')).toHaveText('back cover');
-  await expect(page.getByTestId('margin-left')).toHaveText(/thanks for flipping/);
+  // Desktop v3: the back cover shows only the book (the outro is hidden for now). Phones: the outro card.
+  if (isMobile) await expect(page.getByTestId('mobile-card')).toHaveText(/thanks for flipping/);
+  else await expect(page.getByText(/thanks for flipping/)).toHaveCount(0);
 
   // And all the way back to the front cover. The band stays off.
   while (view > 0) {

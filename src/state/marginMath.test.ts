@@ -77,6 +77,12 @@ describe('arrowShape', () => {
     expect(arrowShape(from, to, 'a').shaft).not.toBe(arrowShape(from, to, 'b').shaft);
   });
 
+  it('bows upwards for a right-to-left arrow too', () => {
+    const { shaft } = arrowShape({ x: 400, y: 100 }, { x: 0, y: 100 }, 'flat');
+    const [, , cy] = /Q ([\d.-]+) ([\d.-]+)/.exec(shaft) ?? [];
+    expect(Number(cy)).toBeLessThan(100);
+  });
+
   it('bows upwards for a left-to-right arrow', () => {
     const { shaft } = arrowShape({ x: 0, y: 100 }, { x: 400, y: 100 }, 'flat');
     const [, , cy] = /Q ([\d.-]+) ([\d.-]+)/.exec(shaft) ?? [];

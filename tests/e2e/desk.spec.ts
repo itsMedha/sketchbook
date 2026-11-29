@@ -108,10 +108,11 @@ test.describe('book and lace at 1440×810', () => {
     near(frame?.height, 459);
     await expect(page.getByTestId('book-frame')).toHaveCSS('opacity', '1');
     // Wide lace in, tall lace out.
-    const [wide, tall] = await page.getByTestId('lace').locator('img').all();
-    await expect(wide!).toHaveCSS('opacity', '1');
-    await expect(tall!).toHaveCSS('opacity', '0');
-    const w = await wide!.boundingBox();
+    const wide = page.getByTestId('lace').locator('img').nth(0);
+    const tall = page.getByTestId('lace').locator('img').nth(1);
+    await expect(wide).toHaveCSS('opacity', '1');
+    await expect(tall).toHaveCSS('opacity', '0');
+    const w = await wide.boundingBox();
     near(w?.x, 380);
     near(w?.y, 60);
     near(w?.width, 680);
@@ -134,10 +135,11 @@ test.describe('book and lace at 1440×810', () => {
     near(cover?.width, 300);
     near(cover?.height, 459);
     await expect(page.getByTestId('book-frame')).toHaveCSS('opacity', '0');
-    const [wide, tall] = await page.getByTestId('lace').locator('img').all();
-    await expect(wide!).toHaveCSS('opacity', '0');
-    await expect(tall!).toHaveCSS('opacity', '1');
-    const t = await tall!.boundingBox();
+    const wide = page.getByTestId('lace').locator('img').nth(0);
+    const tall = page.getByTestId('lace').locator('img').nth(1);
+    await expect(wide).toHaveCSS('opacity', '0');
+    await expect(tall).toHaveCSS('opacity', '1');
+    const t = await tall.boundingBox();
     near(t?.x, 529.3);
     near(t?.y, 60.3);
     near(t?.width, 381.3);
@@ -162,21 +164,22 @@ test.describe('book and lace at 1440×810', () => {
 test('the laces crossfade while the cover turns', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 810 });
   await page.goto('./');
-  const [wide, tall] = await page.getByTestId('lace').locator('img').all();
+  const wide = page.getByTestId('lace').locator('img').nth(0);
+  const tall = page.getByTestId('lace').locator('img').nth(1);
   await page.getByRole('button', { name: 'Remove elastic band' }).focus();
   await page.keyboard.press('Enter');
   // Mid-turn both laces are partly visible.
   await expect(book(page)).toHaveAttribute('data-flipping', 'click', { timeout: 3000 });
   await page.waitForTimeout(500);
   const mid = await Promise.all(
-    [wide!, tall!].map((l) => l.evaluate((el) => Number(getComputedStyle(el).opacity))),
+    [wide, tall].map((l) => l.evaluate((el) => Number(getComputedStyle(el).opacity))),
   );
   expect(mid[0]).toBeGreaterThan(0.05);
   expect(mid[0]).toBeLessThan(0.95);
   expect(mid[1]).toBeGreaterThan(0.05);
   await expect(book(page)).toHaveAttribute('data-spread', '1', { timeout: 5000 });
-  await expect(wide!).toHaveCSS('opacity', '1');
-  await expect(tall!).toHaveCSS('opacity', '0');
+  await expect(wide).toHaveCSS('opacity', '1');
+  await expect(tall).toHaveCSS('opacity', '0');
 });
 
 test('the closed book and its lace float and tilt as one', async ({ page }) => {
@@ -187,4 +190,77 @@ test('the closed book and its lace float and tilt as one', async ({ page }) => {
   // Both the lace and the book live inside the one floating wrapper.
   await expect(wrapper.getByTestId('lace')).toHaveCount(1);
   await expect(wrapper.getByRole('region', { name: /head in the clouds/ })).toHaveCount(1);
+});
+
+// ---- step 3: the paper notes ----
+
+test.describe('paper notes at 1440×810', () => {
+  test.use({ viewport: { width: 1440, height: 810 }, reducedMotion: 'reduce' });
+
+  test('open: card, lined page, star and dragonfly sit where the design puts them', async ({ page }) => {
+    await page.goto('./#/p/8');
+    await expect(book(page)).toHaveAttribute('data-spread', '8');
+    const card = await page.getByTestId('label-card').boundingBox();
+    near(card?.x, 86);
+    near(card?.y, 312);
+    near(card?.width, 229);
+    const notes = await page.getByTestId('notes-page').boundingBox();
+    near(notes?.x, 1108.2);
+    near(notes?.y, 247.6);
+    near(notes?.width, 247.5);
+    const star = await page.getByTestId('sticker-star').boundingBox();
+    near(star?.x, 78);
+    near(star?.y, 282);
+    near(star?.width, 84);
+    await expect(page.getByTestId('sticker-dragonfly')).toBeVisible();
+
+    // The label: title + one row per field that exists, with a dotted leader between label and value.
+    const label = page.getByTestId('label-card');
+    await expect(label.locator('text').first()).toHaveText('Spider girl');
+    await expect(label.locator('[data-row]')).toHaveCount(1);
+    const lead = label.locator('[data-row] line');
+    expect(Number(await lead.getAttribute('x2'))).toBeGreaterThan(Number(await lead.getAttribute('x1')));
+
+    // The notes: headings on lines 608 / 889 / 1169 and statements on 748 / 1029 / 1310, 24 above each.
+    const texts = page.getByTestId('notes-page').locator('[data-note-text]');
+    await expect(texts).toHaveCount(3);
+    expect(await texts.evaluateAll((ts) => ts.map((t) => t.getAttribute('y')))).toEqual([
+      '724',
+      '1005',
+      '1286',
+    ]);
+    // Crisp, exact text sizes (without this Chrome drifts the text off the ruled lines).
+    await expect(texts.first()).toHaveCSS('text-rendering', 'geometricprecision');
+    await expect(texts.first()).toHaveCSS('font-weight', '600');
+    await expect(texts.first()).toHaveCSS('font-family', /Caveat/);
+  });
+
+  test('closed: nothing but the book in its lace', async ({ page }) => {
+    await page.goto('./');
+    await expect(page.getByTestId('label-card')).toHaveCount(0);
+    await expect(page.getByTestId('notes-page')).toHaveCount(0);
+    await expect(page.getByTestId('sticker-star')).toHaveCount(0);
+    await expect(page.getByTestId('sticker-dragonfly')).toHaveCount(0);
+    await expect(page.getByText('small blue sketchbook')).toHaveCount(0);
+  });
+
+  test('full-bleed spreads dim both notes until hovered', async ({ page }) => {
+    await page.goto('./#/p/4');
+    await expect(book(page)).toHaveAttribute('data-spread', '4');
+    const paper = page.getByTestId('notes-page').locator('[data-dim]');
+    await expect(paper).toHaveCSS('opacity', '0.35');
+    await paper.hover();
+    await expect(paper).toHaveCSS('opacity', '1');
+  });
+});
+
+test('closing: the notes and stickers leave first, before the cover shuts', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 810 });
+  await page.goto('./#/p/1');
+  await expect(page.getByTestId('sticker-dragonfly')).toBeVisible({ timeout: 5000 });
+  await page.getByRole('button', { name: /close the book/ }).click();
+  // Gone while the cover is still turning.
+  await expect(page.getByTestId('sticker-dragonfly')).toHaveCount(0, { timeout: 900 });
+  await expect(page.getByTestId('notes-page')).toHaveCount(0, { timeout: 900 });
+  await expect(book(page)).toHaveAttribute('data-flipping', 'click');
 });

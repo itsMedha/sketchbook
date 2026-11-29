@@ -84,9 +84,10 @@ export function arrowShape(from: Point, to: Point, seed: string): ArrowShape {
   const dx = to.x - start.x;
   const dy = to.y - start.y;
   const len = Math.hypot(dx, dy) || 1;
-  // Perpendicular, pointing "up" on screen for a left-to-right arrow.
-  const nx = dy / len;
-  const ny = -dx / len;
+  // Perpendicular, pointing "up" on screen whichever way the arrow runs (a casual pen stroke bows up).
+  const up = dx >= 0 ? 1 : -1;
+  const nx = (up * dy) / len;
+  const ny = (-up * dx) / len;
   const bow = len * (0.16 + jitter(0.05));
   const along = 0.45 + jitter(0.08);
   const ctrl = { x: start.x + dx * along + nx * bow, y: start.y + dy * along + ny * bow };

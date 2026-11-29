@@ -37,10 +37,11 @@ async function arrowTips(page: Page) {
   });
 }
 
-test('margins clear as a flip starts and only fill in once it lands', async ({ page, isMobile }) => {
+test('the notes clear as a flip starts and only fill in once it lands', async ({ page, isMobile }) => {
   test.skip(isMobile, 'phones show the MobileCard instead (mobile.spec)');
   await openAt(page, 1);
-  const left = page.getByTestId('margin-left');
+  // Desktop v3: the notes are on the right page, the label on the left card.
+  const left = page.getByTestId('notes-page');
   await expect(left.locator('[data-note]').first()).toBeVisible();
 
   await page.keyboard.press('ArrowRight');
@@ -48,11 +49,11 @@ test('margins clear as a flip starts and only fill in once it lands', async ({ p
   // Old notes are gone well before the 750ms flip lands, and nothing new has arrived.
   await expect(left.locator('[data-note]')).toHaveCount(0, { timeout: 500 });
   await expect(book(page)).toHaveAttribute('data-flipping', 'click');
-  await expect(page.getByTestId('gallery-label')).toHaveCount(0);
+  await expect(page.getByTestId('label-card')).toHaveCount(0);
 
   await settle(page, 2);
   await expect(left.locator('[data-note]').first()).toBeVisible();
-  await expect(page.getByTestId('gallery-label')).toBeVisible();
+  await expect(page.getByTestId('label-card')).toBeVisible();
 });
 
 for (const size of [
@@ -81,7 +82,7 @@ for (const size of [
 
         // And it starts just right of its note.
         const note = await page
-          .getByTestId('margin-left')
+          .getByTestId('notes-page')
           .locator(`[data-note="${arrow.note}"] [data-note-text]`)
           .boundingBox();
         const start = await page.evaluate((id) => {
@@ -92,9 +93,10 @@ for (const size of [
           return { x: o.left + p.x, y: o.top + p.y };
         }, tip?.id ?? '');
         expect(note).toBeTruthy();
+        // Desktop v3: the arrow leaves the note on the right page from its left edge, heading left.
         if (note) {
-          expect(start.x - (note.x + note.width)).toBeGreaterThan(5);
-          expect(start.x - (note.x + note.width)).toBeLessThan(15);
+          expect(note.x - start.x).toBeGreaterThan(5);
+          expect(note.x - start.x).toBeLessThan(15);
           expect(Math.abs(start.y - (note.y + note.height / 2))).toBeLessThan(4);
         }
       }
@@ -142,10 +144,10 @@ test.describe('reduced motion', () => {
     test.skip(isMobile, 'phones show the MobileCard instead (mobile.spec)');
     const spread = arrowSpreads[0];
     await openAt(page, spread?.view ?? 1);
-    // No per-letter spans: the note is plain text straight away.
-    const text = page.getByTestId('margin-left').locator('[data-note-text]').first();
+    // No per-letter tspans: the note is plain text straight away.
+    const text = page.getByTestId('notes-page').locator('[data-note-text]').first();
     await expect(text).toBeVisible();
-    expect(await text.locator('span').count()).toBe(0);
+    expect(await text.locator('tspan').count()).toBe(0);
     // No write-on to wait for; the generous timeout only covers a busy test machine.
     if (!isMobile) await expect(page.locator('[data-arrow]').first()).toBeAttached({ timeout: 3000 });
   });

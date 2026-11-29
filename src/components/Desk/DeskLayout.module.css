@@ -31,7 +31,7 @@
   pointer-events: auto;
 }
 
-/* ---- temporary (step 2): old components near their v3 places; restyled in steps 3 and 4 ---- */
+/* ---- temporary (step 3): old components near their v3 places; restyled in step 4 ---- */
 .top {
   top: 0;
   left: 0;
@@ -40,25 +40,6 @@
 
 .top > header {
   padding-right: calc(var(--s) * 197px);
-}
-
-.left,
-.right {
-  top: calc(var(--s) * 101px);
-  height: calc(var(--s) * 459px);
-  display: flex;
-  align-items: center;
-}
-
-.left {
-  left: calc(var(--s) * 30px);
-  width: calc(var(--s) * 340px);
-  justify-content: flex-end;
-}
-
-.right {
-  left: calc(var(--s) * 1080px);
-  width: calc(var(--s) * 320px);
 }
 
 .timeline {
