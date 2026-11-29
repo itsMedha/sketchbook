@@ -44,12 +44,27 @@ test('the notes clear as a flip starts and only fill in once it lands', async ({
   const left = page.getByTestId('notes-page');
   await expect(left.locator('[data-note]').first()).toBeVisible();
 
+  // Watch every frame from before the key press (so a slow machine can't make us miss it): while the flip
+  // is still running there is a moment with no notes and no label card at all.
+  const cleared = page.evaluate(
+    () =>
+      new Promise<boolean>((resolve) => {
+        const start = performance.now();
+        const tick = () => {
+          const flipping = document.querySelector('[data-flipping="click"]');
+          const empty =
+            !document.querySelector('[data-testid="notes-page"] [data-note]') &&
+            !document.querySelector('[data-testid="label-card"]');
+          if (flipping && empty) return resolve(true);
+          if (performance.now() - start > 4000) return resolve(false);
+          requestAnimationFrame(tick);
+        };
+        tick();
+      }),
+  );
   await page.keyboard.press('ArrowRight');
   await expect(book(page)).toHaveAttribute('data-flipping', 'click');
-  // Old notes are gone well before the 750ms flip lands, and nothing new has arrived.
-  await expect(left.locator('[data-note]')).toHaveCount(0, { timeout: 500 });
-  await expect(book(page)).toHaveAttribute('data-flipping', 'click');
-  await expect(page.getByTestId('label-card')).toHaveCount(0);
+  expect(await cleared).toBe(true);
 
   await settle(page, 2);
   await expect(left.locator('[data-note]').first()).toBeVisible();

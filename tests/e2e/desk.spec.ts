@@ -167,16 +167,25 @@ test('the laces crossfade while the cover turns', async ({ page }) => {
   const wide = page.getByTestId('lace').locator('img').nth(0);
   const tall = page.getByTestId('lace').locator('img').nth(1);
   await page.getByRole('button', { name: 'Remove elastic band' }).focus();
-  await page.keyboard.press('Enter');
-  // Mid-turn both laces are partly visible.
-  await expect(book(page)).toHaveAttribute('data-flipping', 'click', { timeout: 3000 });
-  await page.waitForTimeout(500);
-  const mid = await Promise.all(
-    [wide, tall].map((l) => l.evaluate((el) => Number(getComputedStyle(el).opacity))),
+  // Start watching every frame before the turn begins, so a slow machine can't make us miss the middle:
+  // at some point both laces are partly visible (a crossfade, not a swap).
+  const watch = page.evaluate(
+    () =>
+      new Promise<boolean>((resolve) => {
+        const imgs = [...document.querySelectorAll('[data-testid="lace"] img')];
+        const start = performance.now();
+        const tick = () => {
+          const [w = 0, t = 0] = imgs.map((el) => Number(getComputedStyle(el).opacity));
+          if (w > 0.1 && w < 0.9 && t > 0.1 && t < 0.9) return resolve(true);
+          if (performance.now() - start > 4000) return resolve(false);
+          requestAnimationFrame(tick);
+        };
+        tick();
+      }),
   );
-  expect(mid[0]).toBeGreaterThan(0.05);
-  expect(mid[0]).toBeLessThan(0.95);
-  expect(mid[1]).toBeGreaterThan(0.05);
+  await page.keyboard.press('Enter');
+  await expect(book(page)).toHaveAttribute('data-flipping', 'click', { timeout: 3000 });
+  expect(await watch).toBe(true);
   await expect(book(page)).toHaveAttribute('data-spread', '1', { timeout: 5000 });
   await expect(wide).toHaveCSS('opacity', '1');
   await expect(tall).toHaveCSS('opacity', '0');
@@ -324,5 +333,70 @@ test.describe('pill and bottom bar at 1440×810', () => {
   test('the inside-back view reads "inside back"', async ({ page }) => {
     await page.goto('./#/p/17');
     await expect(page.getByTestId('page-pill')).toHaveText('inside back');
+  });
+});
+
+// ---- step 5: checks ----
+
+test.describe('night mode accessibility', () => {
+  test.use({ colorScheme: 'dark' });
+
+  for (const url of ['./', './#/p/8']) {
+    test(`no serious axe issues at night: ${url}`, async ({ page }) => {
+      const { default: AxeBuilder } = await import('@axe-core/playwright');
+      await page.goto(url);
+      expect(await theme(page)).toBe('dark');
+      await page.waitForTimeout(2500);
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect(
+        violations
+          .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+          .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
+      ).toEqual([]);
+    });
+  }
+});
+
+test('the band, the switch and the thumbnails are all reachable with Tab', async ({ page }) => {
+  await page.goto('./');
+  const seen = new Set<string>();
+  for (let i = 0; i < 40; i++) {
+    await page.keyboard.press('Tab');
+    const label = await page.evaluate(() => {
+      const el = document.activeElement as HTMLElement | null;
+      return el?.getAttribute('aria-label') ?? el?.getAttribute('role') ?? el?.tagName ?? '';
+    });
+    seen.add(label);
+  }
+  expect(seen).toContain('Remove elastic band');
+  expect(seen).toContain('Night mode');
+  expect([...seen].some((l) => /^Spread 1\b/.test(l))).toBe(true);
+  expect(seen).toContain('Open the book');
+});
+
+test.describe('with reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('opening swaps the laces at once, crossfades the pages and keeps the notes still', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 810 });
+    await page.goto('./');
+    await page.getByRole('button', { name: 'Remove elastic band' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(book(page)).toHaveAttribute('data-spread', '1', { timeout: 3000 });
+    // No lace crossfade timing: the transition is switched off.
+    const lace = page.getByTestId('lace').locator('img').first();
+    expect(await lace.evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration))).toBeLessThan(
+      0.01,
+    );
+    // No page rotates; the notes appear without a letter-by-letter write-on.
+    await expect(book(page).locator('[data-live]')).toHaveCount(0);
+    const text = page.getByTestId('notes-page').locator('[data-note-text]').first();
+    await expect(text).toBeVisible();
+    expect(await text.locator('tspan').count()).toBe(0);
+    // The closed book doesn't float.
+    await page.goto('./');
+    await expect(page.locator('[data-floating]')).toHaveCount(0);
   });
 });

@@ -87,9 +87,10 @@
   max-width: none;
 }
 
+/* No padding: the row sits exactly at top 620; the raised thumbnail may overhang (nothing clips here). */
 .timeline[data-desk] .strip {
   gap: calc(var(--s) * 6px);
-  padding: calc(var(--s) * 8px) calc(var(--s) * 4px) calc(var(--s) * 4px);
+  padding: 0;
   overflow: visible;
 }
 
