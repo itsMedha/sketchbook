@@ -17,6 +17,8 @@ interface PageFaceProps {
   highPriority: boolean;
   /** rendered page width in px, used for `sizes` */
   pageW: number;
+  /** desktop v3: use the largest image (the -2000 pages) instead of letting srcset pick */
+  largest?: boolean;
   /** hidden from assistive tech when this face isn't on top */
   hidden: boolean;
   /** lighting overlays (shade) drawn above the image */
@@ -34,6 +36,7 @@ export function PageFace({
   eager,
   highPriority,
   pageW,
+  largest = false,
   hidden,
   children,
 }: PageFaceProps) {
@@ -57,7 +60,8 @@ export function PageFace({
   return (
     <div
       className={className}
-      style={meta && !wide ? { backgroundColor: meta.dominant } : undefined}
+      // Covers are cut-out photos with rounded corners: no colour behind them.
+      style={meta && !wide && face.kind !== 'cover' ? { backgroundColor: meta.dominant } : undefined}
       aria-hidden={hidden || undefined}
       data-face={face.kind}
     >
@@ -71,8 +75,8 @@ export function PageFace({
                 : styles.img
           }
           src={`${BASE}${meta.srcset.at(-1)?.src ?? ''}`}
-          srcSet={meta.srcset.map((s) => `${BASE}${s.src} ${s.width}w`).join(', ')}
-          sizes={`${half ? pageW * 2 : pageW}px`}
+          srcSet={largest ? undefined : meta.srcset.map((s) => `${BASE}${s.src} ${s.width}w`).join(', ')}
+          sizes={largest ? undefined : `${half ? pageW * 2 : pageW}px`}
           alt={alt}
           decoding="async"
           loading={eager ? 'eager' : 'lazy'}

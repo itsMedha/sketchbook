@@ -1,7 +1,8 @@
-import { useCallback, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useCallback, useRef, type CSSProperties } from 'react';
 import { Book } from './components/Book/Book';
 import { ClosedBook } from './components/Cover/ClosedBook';
 import { Desk } from './components/Desk/Desk';
+import { DeskLayout } from './components/Desk/DeskLayout';
 import { OpenHint } from './components/Cover/OpenHint';
 import { GridView } from './components/GridView/GridView';
 import { Lightbox } from './components/Lightbox/Lightbox';
@@ -17,9 +18,7 @@ import { Toolbar } from './components/Toolbar/Toolbar';
 import { TopBar } from './components/TopBar/TopBar';
 import { book } from './content/book';
 import { spreadCount } from './content/derive';
-import { computeBookSize } from './hooks/bookSize';
 import { useBookSize } from './hooks/useBookSize';
-import type { StageBox } from './hooks/designStage';
 import { useDesignStage } from './hooks/useDesignStage';
 import { initialViewFromLocation, useHashRoute } from './hooks/useHashRoute';
 import { useKeyboard } from './hooks/useKeyboard';
@@ -49,11 +48,6 @@ function Shortcuts() {
   return null;
 }
 
-/** Desktop: the layout sits on the v3 desk. Phones: as before. */
-function DeskOrNot({ desk, box, children }: { desk: boolean; box: StageBox; children: ReactNode }) {
-  return desk ? <Desk box={box}>{children}</Desk> : <>{children}</>;
-}
-
 export default function App({ initialView }: { initialView?: number }) {
   // Below 1000px the book shows one page at a time (PLAN.md 10). Switching modes remounts the book at
   // the same spread (and keeps the band on if it was).
@@ -61,10 +55,8 @@ export default function App({ initialView }: { initialView?: number }) {
   // Desktop (layout v3) lives on the scaled 1440×810 design stage.
   const desk = mode === 'spread';
   const box = useDesignStage();
-  const windowSize = useBookSize(book.aspectRatio);
-  // Phase 8 step 1: the current layout sits inside the stage, sized to it. Step 2 replaces this with the
-  // v3 page size (289 × 438 stage px).
-  const { pageW, pageH } = desk ? computeBookSize(box.width, box.height, book.aspectRatio) : windowSize;
+  // Phones size the book from the window; the desk sizes it from the stage (DeskLayout).
+  const { pageW, pageH } = useBookSize(book.aspectRatio);
   const vars = { '--page-w': `${pageW}px`, '--page-h': `${pageH}px` } as CSSProperties;
   const first = useRef(initialView ?? initialViewFromLocation(spreadCount(book)));
   const place = useRef<{ view: number; bandOff: boolean } | null>(null);
@@ -79,11 +71,18 @@ export default function App({ initialView }: { initialView?: number }) {
         <SoundProvider>
           <MarginsProvider>
             <Shortcuts />
-            <DeskOrNot desk={desk} box={box}>
+            {desk ? (
+              <Desk box={box}>
+                <DeskLayout
+                  aria-label={`${book.title}, ${book.volume}`}
+                  s={box.s}
+                  deepLink={initialView === undefined && first.current !== undefined}
+                />
+              </Desk>
+            ) : (
               <Stage
                 aria-label={`${book.title}, ${book.volume}`}
                 style={vars}
-                onDesk={desk}
                 deepLink={initialView === undefined && first.current !== undefined}
                 top={<TopBar />}
                 left={<LeftMargin />}
@@ -102,7 +101,7 @@ export default function App({ initialView }: { initialView?: number }) {
               >
                 <NoteArrows />
               </Stage>
-            </DeskOrNot>
+            )}
             <GridView />
             <Lightbox />
             <Toast />

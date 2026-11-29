@@ -87,3 +87,104 @@ test.describe('with reduced motion', () => {
     expect(duration).toBeLessThan(0.01);
   });
 });
+
+// ---- step 2: book and lace ----
+
+const book = (page: Page) => page.getByRole('region', { name: /head in the clouds/ });
+const near = (a: number | undefined, b: number, tol = 1.5) =>
+  expect(Math.abs((a ?? NaN) - b)).toBeLessThan(tol);
+
+test.describe('book and lace at 1440×810', () => {
+  test.use({ viewport: { width: 1440, height: 810 }, reducedMotion: 'reduce' });
+
+  test('open: the blue-bordered book sits in the wide lace', async ({ page }) => {
+    await page.goto('./#/p/8');
+    await expect(book(page)).toHaveAttribute('data-spread', '8');
+    // Frame: left 421, top 101, 599 × 459 (the pages start 10.5 inside it).
+    const frame = await page.getByTestId('book-frame').boundingBox();
+    near(frame?.x, 421);
+    near(frame?.y, 101);
+    near(frame?.width, 599);
+    near(frame?.height, 459);
+    await expect(page.getByTestId('book-frame')).toHaveCSS('opacity', '1');
+    // Wide lace in, tall lace out.
+    const [wide, tall] = await page.getByTestId('lace').locator('img').all();
+    await expect(wide!).toHaveCSS('opacity', '1');
+    await expect(tall!).toHaveCSS('opacity', '0');
+    const w = await wide!.boundingBox();
+    near(w?.x, 380);
+    near(w?.y, 60);
+    near(w?.width, 680);
+    // The open book uses the -2000 page images.
+    const srcs = await book(page)
+      .locator('[data-face]:not([aria-hidden]) img')
+      .evaluateAll((imgs) => imgs.map((i) => (i as HTMLImageElement).currentSrc));
+    expect(srcs.every((s) => s.includes('-2000.webp'))).toBe(true);
+    // No page-edge stacks and no "pull the band" hint on the desk.
+    await expect(book(page).locator('[data-layers]')).toHaveCount(0);
+    await expect(page.getByTestId('open-hint')).toHaveCount(0);
+  });
+
+  test('closed: the plain cover and green band sit in the tall lace', async ({ page }) => {
+    await page.goto('./');
+    const cover = await book(page).locator('[data-face="cover"]').first().boundingBox();
+    // Cover: left 570, top 101, 300 × 459.
+    near(cover?.x, 570, 2);
+    near(cover?.y, 101);
+    near(cover?.width, 300);
+    near(cover?.height, 459);
+    await expect(page.getByTestId('book-frame')).toHaveCSS('opacity', '0');
+    const [wide, tall] = await page.getByTestId('lace').locator('img').all();
+    await expect(wide!).toHaveCSS('opacity', '0');
+    await expect(tall!).toHaveCSS('opacity', '1');
+    const t = await tall!.boundingBox();
+    near(t?.x, 529.3);
+    near(t?.y, 60.3);
+    near(t?.width, 381.3);
+    // The band: 13 wide, centred at 83% of the cover, wrapping 6 past its top and bottom, in #1f5a52.
+    const strip = page.getByTestId('elastic-band').locator('path').nth(1);
+    await expect(strip).toHaveAttribute('stroke', '#1f5a52');
+    await expect(strip).toHaveAttribute('stroke-width', '13');
+    // The path's own geometry (getBBox), mapped to the screen: a stroked path's client rect is padded.
+    const geo = await strip.evaluate((el) => {
+      const path = el as SVGPathElement;
+      const b = path.getBBox();
+      const m = path.getScreenCTM();
+      if (!m) return null;
+      return { cx: m.a * (b.x + b.width / 2) + m.e, top: m.d * b.y + m.f, height: m.d * b.height };
+    });
+    near(geo?.cx, 570 + 0.83 * 300, 2);
+    near(geo?.top, 101 - 6, 2);
+    near(geo?.height, 459 + 12, 2);
+  });
+});
+
+test('the laces crossfade while the cover turns', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 810 });
+  await page.goto('./');
+  const [wide, tall] = await page.getByTestId('lace').locator('img').all();
+  await page.getByRole('button', { name: 'Remove elastic band' }).focus();
+  await page.keyboard.press('Enter');
+  // Mid-turn both laces are partly visible.
+  await expect(book(page)).toHaveAttribute('data-flipping', 'click', { timeout: 3000 });
+  await page.waitForTimeout(500);
+  const mid = await Promise.all(
+    [wide!, tall!].map((l) => l.evaluate((el) => Number(getComputedStyle(el).opacity))),
+  );
+  expect(mid[0]).toBeGreaterThan(0.05);
+  expect(mid[0]).toBeLessThan(0.95);
+  expect(mid[1]).toBeGreaterThan(0.05);
+  await expect(book(page)).toHaveAttribute('data-spread', '1', { timeout: 5000 });
+  await expect(wide!).toHaveCSS('opacity', '1');
+  await expect(tall!).toHaveCSS('opacity', '0');
+});
+
+test('the closed book and its lace float and tilt as one', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 810 });
+  await page.goto('./');
+  const wrapper = page.locator('[data-floating]');
+  await expect(wrapper).toHaveCount(1);
+  // Both the lace and the book live inside the one floating wrapper.
+  await expect(wrapper.getByTestId('lace')).toHaveCount(1);
+  await expect(wrapper.getByRole('region', { name: /head in the clouds/ })).toHaveCount(1);
+});

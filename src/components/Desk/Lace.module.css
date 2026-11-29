@@ -1,0 +1,34 @@
+/* LAYOUT-v3 → Open state / Closed state. Stage px × --s. */
+.lace {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.lace img {
+  position: absolute;
+  height: auto;
+  filter: drop-shadow(calc(var(--s) * 6px) calc(var(--s) * 12px) calc(var(--s) * 10px) rgb(25 12 20 / 0.35));
+  transition: opacity var(--cover-ms) var(--ease-page);
+}
+
+.wide {
+  left: calc(var(--s) * 380px);
+  top: calc(var(--s) * 60px);
+  width: calc(var(--s) * 680px);
+  opacity: 0;
+}
+
+.tall {
+  left: calc(var(--s) * 529.3px);
+  top: calc(var(--s) * 60.3px);
+  width: calc(var(--s) * 381.3px);
+}
+
+.lace[data-open] .wide {
+  opacity: 1;
+}
+
+.lace[data-open] .tall {
+  opacity: 0;
+}

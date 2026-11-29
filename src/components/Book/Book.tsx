@@ -18,9 +18,12 @@ import { StackEdges } from './StackEdges';
 interface BookProps {
   pageW: number;
   pageH: number;
+  /** desktop, layout v3: the desk scale. The book gets its blue frame, the v3 cover and band, the -2000 images. */
+  deskScale?: number;
 }
 
-export function Book({ pageW, pageH }: BookProps) {
+export function Book({ pageW, pageH, deskScale }: BookProps) {
+  const desk = deskScale !== undefined;
   const { book, leaves, state, dispatch, mode, toSpread } = useBook();
   const single = mode === 'single';
   const ref = useRef<HTMLElement>(null);
@@ -86,6 +89,8 @@ export function Book({ pageW, pageH }: BookProps) {
       aria-roledescription="book"
       aria-label={`${book.title}, ${book.volume}`}
       data-mode={mode}
+      data-desk={desk || undefined}
+      data-frame={desk && shiftKind === 'open' ? 'shown' : undefined}
       data-view={view}
       data-spread={toSpread(view)}
       data-kind={kind}
@@ -102,10 +107,17 @@ export function Book({ pageW, pageH }: BookProps) {
         if (single && e.touches.length >= 2 && kind === 'open' && !overlay) openOverlay('lightbox');
       }}
     >
-      <div className={`${styles.shadow} ${styles.shadowLeft}`} aria-hidden />
-      <div className={`${styles.shadow} ${styles.shadowRight}`} aria-hidden />
-      {!single && <StackEdges side="left" pagesOnSide={view} totalPages={n} />}
-      <StackEdges side="right" pagesOnSide={n - view} totalPages={n} />
+      {desk ? (
+        // v3: the open book's blue cloth border (the cover's turn-ins) with its shadow; hidden when closed
+        <div className={styles.frame} aria-hidden data-testid="book-frame" />
+      ) : (
+        <>
+          <div className={`${styles.shadow} ${styles.shadowLeft}`} aria-hidden />
+          <div className={`${styles.shadow} ${styles.shadowRight}`} aria-hidden />
+          {!single && <StackEdges side="left" pagesOnSide={view} totalPages={n} />}
+          <StackEdges side="right" pagesOnSide={n - view} totalPages={n} />
+        </>
+      )}
       <div className={styles.leaves}>
         {leaves.map((leaf) => (
           <Leaf
@@ -116,6 +128,7 @@ export function Book({ pageW, pageH }: BookProps) {
             paper={book.paper}
             coverAlts={coverAlts}
             pageW={pageW}
+            largest={desk}
             angle={angle}
             live={leaf.index === liveLeaf}
           />
@@ -141,7 +154,7 @@ export function Book({ pageW, pageH }: BookProps) {
         canNext={canNext && state.bandOff}
         single={single}
       />
-      {view === 0 && !state.bandOff && <ElasticBand pageH={pageH} />}
+      {view === 0 && !state.bandOff && <ElasticBand pageH={pageH} scale={deskScale} />}
     </section>
   );
 }

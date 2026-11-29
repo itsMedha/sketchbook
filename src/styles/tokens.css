@@ -6,6 +6,7 @@
   /* book */
   --cover-sky: #8fb8de; /* fallback; real cover is the photo */
   --paper: #f3eee3; /* fallback; real paper is paper-blank.png */
+  --book-blue: #96b8de; /* the sketchbook's cloth (v3 book border) */
   --page-radius: 3px 10px 10px 3px;
   /* type */
   --font-title: 'Instrument Serif', serif; /* italic for titles */

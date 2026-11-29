@@ -37,3 +37,8 @@
 .band:focus-visible .ring {
   opacity: 1;
 }
+
+/* Layout v3: the shadow comes from the button (scaled inline), not the generic one above. */
+.v3 .svg {
+  filter: none;
+}

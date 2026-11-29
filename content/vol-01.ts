@@ -1,7 +1,7 @@
 // The book's content. Adding a page = drop a PNG in content/raw/ + add one spread here.
 // Real pages from the sky-blue stitched sketchbook (content/raw/, order from content/raw/manifest.json).
-// Each drawing faces its own real blank page (`NN-name-left`, shown as paper: alt ""). The cover, back
-// cover and plain paper are still placeholders.
+// Each drawing faces its own real blank page (`NN-name-left`, shown as paper: alt ""). The plain paper
+// (paper-blank) is still a placeholder.
 // Notes and labels are drafts to replace with your own words.
 import type { Book } from '../src/content/types';
 
@@ -13,7 +13,8 @@ export default {
   volume: 'vol. 01',
   years: '2025–26',
   aspectRatio: 0.66,
-  cover: { front: 'cover', back: 'back-cover', bandColor: '#1f2a44' },
+  // Real cover photos (content/raw/cover-front.png, cover-back.png). Band colour from LAYOUT-v3.
+  cover: { front: 'cover-front', back: 'cover-back', bandColor: '#1f5a52' },
   paper: 'paper-blank',
   intro: {
     left: ['vol. 01', '16 drawings'],

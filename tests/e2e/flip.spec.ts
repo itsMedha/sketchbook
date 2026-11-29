@@ -169,8 +169,14 @@ test('hovering the bottom corner lifts the page, leaving lays it back down', asy
   await expect(book(page)).toHaveAttribute('data-view', '2');
 });
 
-test('stack edges follow the pages on each side', async ({ page, isMobile }) => {
+test('stack edges follow the pages on each side (not on the v3 desk)', async ({ page, isMobile }) => {
   test.skip(isMobile, 'two-page layout; single pages are covered in mobile.spec');
+  // Layout v3 (desktop) has no page-edge stacks: the blue frame stands in for the book's thickness.
+  await openAt(page, 1);
+  if (await book(page).getAttribute('data-desk')) {
+    await expect(book(page).locator('[data-layers]')).toHaveCount(0);
+    return;
+  }
   await openAt(page, 1);
   const left = book(page).locator('[data-layers]').first();
   const right = book(page).locator('[data-layers]').last();

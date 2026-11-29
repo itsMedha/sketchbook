@@ -1,0 +1,92 @@
+/* Positions are LAYOUT-v3 stage px × --s. */
+.layout {
+  position: absolute;
+  inset: 0;
+  color: var(--ink);
+  /* v3 page: 289 × 438 stage px */
+  --page-w: calc(var(--s) * 289px);
+  --page-h: calc(var(--s) * 438px);
+}
+
+.slot {
+  position: absolute;
+}
+
+/* Book: 599 × 459 incl. the 10.5 blue border at left 421, top 101, so the two pages start at 431.5, 111.5. */
+/* .layout .bookAndLace outranks ClosedBook's own position. The wrapper spans the stage but only the book
+   takes the pointer, and the float/tilt pivot on the book's centre (720, 330). */
+.layout .bookAndLace {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform-origin: calc(var(--s) * 720px) calc(var(--s) * 330px);
+}
+
+.book {
+  position: absolute;
+  left: calc(var(--s) * 431.5px);
+  top: calc(var(--s) * 111.5px);
+  width: calc(var(--s) * 578px);
+  height: calc(var(--s) * 438px);
+  pointer-events: auto;
+}
+
+/* ---- temporary (step 2): old components near their v3 places; restyled in steps 3 and 4 ---- */
+.top {
+  top: 0;
+  left: 0;
+  right: 0;
+}
+
+.top > header {
+  padding-right: calc(var(--s) * 197px);
+}
+
+.left,
+.right {
+  top: calc(var(--s) * 101px);
+  height: calc(var(--s) * 459px);
+  display: flex;
+  align-items: center;
+}
+
+.left {
+  left: calc(var(--s) * 30px);
+  width: calc(var(--s) * 340px);
+  justify-content: flex-end;
+}
+
+.right {
+  left: calc(var(--s) * 1080px);
+  width: calc(var(--s) * 320px);
+}
+
+.timeline {
+  top: calc(var(--s) * 620px);
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.toolbar {
+  top: calc(var(--s) * 688px);
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+}
+
+/* Deep links skip the intro; the desk just fades in. Opacity only; reduced motion ends it at once. */
+.layout[data-deep-link] {
+  animation: deep-link-in var(--deeplink-fade-ms) ease-out both;
+}
+
+@keyframes deep-link-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

@@ -73,15 +73,3 @@
     opacity: 1;
   }
 }
-
-/* Desktop: on the v3 desk the stage is see-through and fills the design stage. (Phase 8 step 1: the old
-   layout still sits on it; its pill is kept clear of the day/night switch, 197 stage px from the right.) */
-.stage[data-desk] {
-  height: 100%;
-  min-height: 0;
-  background: transparent;
-}
-
-.stage[data-desk] > header {
-  padding-right: calc(var(--s) * 197px);
-}

@@ -46,7 +46,8 @@ test('the full journey: band → open → flip to the end → back cover → fli
   }
   await expect(book(page)).toHaveAttribute('data-kind', 'closed-front');
   await expect(band(page)).toHaveCount(0);
-  await expect(page.getByTestId('open-hint')).not.toHaveAttribute('data-shown');
+  // No hint once the band is off (desktop v3 never shows one).
+  await expect(page.locator('[data-testid="open-hint"][data-shown]')).toHaveCount(0);
 
   // It opens again without a band.
   await page.keyboard.press('ArrowRight');
@@ -91,8 +92,16 @@ test('"next" pulls the band off too; clicking the cover does not', async ({ page
   await settle(page, 1);
 });
 
-test('the hint appears after a couple of idle seconds and stays', async ({ page }) => {
+test('the hint appears after a couple of idle seconds and stays (phones; v3 desktop has none)', async ({
+  page,
+  isMobile,
+}) => {
   await page.goto('./');
+  if (!isMobile) {
+    await page.waitForTimeout(2500);
+    await expect(page.getByTestId('open-hint')).toHaveCount(0);
+    return;
+  }
   const hint = page.getByTestId('open-hint');
   await expect(hint).not.toHaveAttribute('data-shown');
   await expect(hint).toHaveAttribute('data-shown', { timeout: 4000 });
