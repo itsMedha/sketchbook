@@ -1,9 +1,8 @@
 import { useCallback, useRef, type CSSProperties } from 'react';
-import { Book } from './components/Book/Book';
-import { ClosedBook } from './components/Cover/ClosedBook';
 import { Desk } from './components/Desk/Desk';
 import { DeskLayout } from './components/Desk/DeskLayout';
 import { PhoneDesk } from './components/Phone/PhoneDesk';
+import { PhoneBook } from './components/Phone/PhoneBook';
 import { PhoneHeader } from './components/Phone/PhoneHeader';
 import { OpenHint } from './components/Cover/OpenHint';
 import { GridView } from './components/GridView/GridView';
@@ -91,9 +90,7 @@ export default function App({ initialView }: { initialView?: number }) {
                   right={<RightMargin />}
                   centre={
                     <>
-                      <ClosedBook>
-                        <Book pageW={pageW} pageH={pageH} />
-                      </ClosedBook>
+                      <PhoneBook pageW={pageW} pageH={pageH} />
                       <OpenHint />
                       <MobileCard />
                       <Timeline />

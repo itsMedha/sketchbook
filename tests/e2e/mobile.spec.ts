@@ -1,4 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
+import { PHONE_LACE_W } from '../../src/hooks/bookSize';
+
+const near = (a: number | undefined, b: number, tol = 2) =>
+  expect(Math.abs((a ?? NaN) - b)).toBeLessThan(tol);
 
 // Single-page mode (PLAN.md 10): phones and anything under 1000px wide.
 test.beforeEach(({ isMobile }) => {
@@ -31,9 +35,13 @@ test('shows one page at a time, hinged on its left edge', async ({ page }) => {
   await expect(book(page)).toHaveAttribute('data-mode', 'single');
   const box = await book(page).boundingBox();
   const vw = page.viewportSize()?.width ?? 0;
-  // About 92vw, inside the gutters.
-  expect(box?.width ?? 0).toBeGreaterThan(vw * 0.85);
-  expect(box?.width ?? 0).toBeLessThanOrEqual(vw);
+  // The page, its blue frame and the lace fill the width, 12px from each edge (bookSize → PHONE_LACE_W).
+  const lace = await page.getByTestId('lace').boundingBox();
+  near(lace?.x, 12);
+  near((lace?.x ?? 0) + (lace?.width ?? 0), vw - 12);
+  near(box?.width, (vw - 24) / PHONE_LACE_W);
+  // the lace is centred on the page
+  near((lace?.x ?? 0) + (lace?.width ?? 0) / 2, (box?.x ?? 0) + (box?.width ?? 0) / 2);
   await expect(book(page).locator('[data-face]:not([aria-hidden])')).toHaveCount(1);
 });
 
@@ -206,4 +214,27 @@ test('turning the phone sideways (or widening the window) keeps the place', asyn
   await page.setViewportSize({ width: 412, height: 839 });
   await expect(book(page)).toHaveAttribute('data-mode', 'single');
   await expect(book(page)).toHaveAttribute('data-spread', '6');
+});
+
+test('the book lies in the lace: blue frame while open, the plain cover and v3 band when closed', async ({
+  page,
+}) => {
+  await page.goto('./');
+  await expect(page.getByTestId('lace')).toBeVisible();
+  await expect(page.getByTestId('book-frame')).toHaveCSS('opacity', '0');
+  await expect(book(page).locator('[data-layers]')).toHaveCount(0);
+  await expect(page.getByTestId('elastic-band').locator('path').nth(1)).toHaveAttribute('stroke', '#1f5a52');
+
+  await page.goto('./#/p/2');
+  await settled(page);
+  await expect(page.getByTestId('lace')).toBeVisible();
+  await expect(page.getByTestId('book-frame')).toHaveCSS('opacity', '1');
+  // phones keep the smaller images (no -2000)
+  await expect
+    .poll(() =>
+      book(page)
+        .locator('[data-face]:not([aria-hidden]) img')
+        .evaluateAll((imgs) => imgs.map((i) => (i as HTMLImageElement).currentSrc)),
+    )
+    .toEqual([expect.stringMatching(/^(?!.*-2000).*\.webp$/)]);
 });
