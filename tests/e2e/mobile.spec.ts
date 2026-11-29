@@ -258,3 +258,18 @@ test('the card is the desk papers: the lined page, then the label card with its 
   await expect(page.getByTestId('sticker-dragonfly')).toHaveCount(0);
   await expect(card.locator('p').first()).toHaveCSS('color', 'rgb(35, 49, 94)');
 });
+
+test('the controls take the v3 look: frosted 44px buttons, 46px thumbnails, no zoom while closed', async ({
+  page,
+}) => {
+  await page.goto('./');
+  const bar = page.getByRole('navigation', { name: 'Book controls' });
+  await expect(bar.getByRole('button', { name: 'Zoom into the drawing' })).toHaveCount(0);
+  await page.goto('./#/p/8');
+  await settled(page);
+  const grid = bar.getByRole('button', { name: 'Show all spreads' });
+  await expect(grid).toHaveCSS('backdrop-filter', /blur/);
+  expect((await grid.boundingBox())?.width).toBeCloseTo(44, 0);
+  const thumb = page.getByRole('list', { name: 'Spreads' }).getByRole('button', { name: /^Spread 7/ });
+  expect((await thumb.boundingBox())?.height).toBeCloseTo(46, 0);
+});

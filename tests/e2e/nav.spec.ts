@@ -208,7 +208,13 @@ for (const size of [
 
 test('nothing makes the page scroll sideways on a phone', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phone layout');
-  for (const url of ['./', './#/p/4']) {
+  for (const [width, url] of [
+    [360, './'],
+    [360, './#/p/8'],
+    [412, './#/p/4'],
+    [430, './#/p/8'],
+  ] as const) {
+    await page.setViewportSize({ width, height: 800 });
     await page.goto(url);
     await page.waitForTimeout(600);
     const widths = await page.evaluate(() => ({

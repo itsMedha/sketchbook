@@ -113,3 +113,11 @@
   margin: 0;
   background: var(--btn-line);
 }
+
+/* Phones: the six 44px buttons and two separators fit the column (screen less --gutter each side); the gaps
+   shrink on narrow phones instead of the buttons (267px = 6 × 44 + 2 × 1.5, seven gaps between them). */
+@media (max-width: 999.98px) {
+  .toolbar[data-desk] {
+    gap: clamp(4px, calc((100vw - 2 * var(--gutter) - 267px) / 7), 12px);
+  }
+}
