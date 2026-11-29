@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { STAGE_H, STAGE_W, stageBox } from './designStage';
+import {
+  DESK_DROP,
+  DESK_PIVOT,
+  DESK_ZOOM,
+  STAGE_H,
+  STAGE_W,
+  deskZoom,
+  stageBox,
+  zoomX,
+  zoomY,
+} from './designStage';
 
 describe('stageBox', () => {
   it('is 1:1 at the design size', () => {
@@ -38,5 +48,22 @@ describe('stageBox', () => {
 
   it('is safe with an empty viewport', () => {
     expect(stageBox(0, 0).s).toBe(0);
+  });
+});
+
+describe('deskZoom', () => {
+  it('keeps the pivot where it was (plus the drop) and scales around it', () => {
+    expect(zoomX(DESK_PIVOT.x)).toBe(DESK_PIVOT.x);
+    expect(zoomY(DESK_PIVOT.y)).toBe(DESK_PIVOT.y + DESK_DROP);
+    expect(zoomX(DESK_PIVOT.x + 100) - DESK_PIVOT.x).toBeCloseTo(100 * DESK_ZOOM);
+  });
+
+  it('places the group so a v3 point lands on its zoomed spot', () => {
+    const s = 0.8;
+    const z = deskZoom(s);
+    expect(z.s).toBeCloseTo(s * DESK_ZOOM);
+    // a point at v3 (x, y) inside the group sits at left + x * z.s, which is zoomX(x) * s
+    expect(z.left + 431.5 * z.s).toBeCloseTo(zoomX(431.5) * s);
+    expect(z.top + 111.5 * z.s).toBeCloseTo(zoomY(111.5) * s);
   });
 });

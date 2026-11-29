@@ -1,17 +1,22 @@
-/* LAYOUT-v3 → Open state. Positions are stage px × --s; text sizes are in each SVG's own viewBox units. */
+/* LAYOUT-v3 → Open state, with the card and page 14 stage px further in so the zoomed group keeps a margin. Positions are stage px × --s; text sizes are in each SVG's own viewBox units. */
 
 .card {
   position: absolute;
-  left: calc(var(--s) * 86px);
+  left: calc(var(--s) * 100px);
   top: calc(var(--s) * 312px);
   width: calc(var(--s) * 229px);
 }
 
 .page {
   position: absolute;
-  left: calc(var(--s) * 1108.2px);
+  left: calc(var(--s) * 1094.2px);
   top: calc(var(--s) * 247.6px);
   width: calc(var(--s) * 247.5px);
+}
+
+.card,
+.page {
+  pointer-events: auto;
 }
 
 .paper {
@@ -108,7 +113,7 @@
 }
 
 .star {
-  left: calc(var(--s) * 78px);
+  left: calc(var(--s) * 92px);
   top: calc(var(--s) * 282px);
   width: calc(var(--s) * 84px);
 }

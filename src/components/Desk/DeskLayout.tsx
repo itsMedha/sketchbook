@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
+import { deskZoom } from '../../hooks/designStage';
 import { Book } from '../Book/Book';
 import { ClosedBook } from '../Cover/ClosedBook';
 import { NoteArrows } from '../Margins/NoteArrows';
@@ -28,6 +29,8 @@ function Slot({ className, children }: { className: string | undefined; children
  * the pill and the day/night switch sit top right; the thumbnails and toolbar take their v3 look here.
  */
 export function DeskLayout({ s, deepLink, ...rest }: DeskLayoutProps) {
+  const zoom = deskZoom(s);
+  const zoomStyle = { left: zoom.left, top: zoom.top, '--s': zoom.s } as CSSProperties;
   return (
     <main
       className={styles.layout}
@@ -39,14 +42,17 @@ export function DeskLayout({ s, deepLink, ...rest }: DeskLayoutProps) {
       {/* no visible title in v3; it stays for screen readers and search */}
       <h1 className={styles.srOnly}>{rest['aria-label']}</h1>
       <DeskPill />
-      <ClosedBook className={styles.bookAndLace}>
-        <Lace />
-        <div className={styles.book}>
-          <Book pageW={289 * s} pageH={438 * s} deskScale={s} />
-        </div>
-      </ClosedBook>
-      {/* the card, the lined page, the star and the dragonfly: above the lace and the book */}
-      <DeskNotes />
+      {/* book, lace and notes: the LAYOUT-v3 numbers, drawn a little larger (designStage → DESK_ZOOM) */}
+      <div className={styles.zoom} style={zoomStyle}>
+        <ClosedBook className={styles.bookAndLace}>
+          <Lace />
+          <div className={styles.book}>
+            <Book pageW={289 * zoom.s} pageH={438 * zoom.s} deskScale={zoom.s} />
+          </div>
+        </ClosedBook>
+        {/* the card, the lined page, the star and the dragonfly: above the lace and the book */}
+        <DeskNotes />
+      </div>
       <Slot className={styles.timeline}>
         <Timeline />
       </Slot>

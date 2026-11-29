@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { DESK_ZOOM as Z, zoomX as zx, zoomY as zy } from '../../src/hooks/designStage';
 
 // Phase 8 (layout v3): the desktop desk. Phones keep their layout.
 test.beforeEach(({ isMobile }) => {
@@ -100,12 +101,12 @@ test.describe('book and lace at 1440×810', () => {
   test('open: the blue-bordered book sits in the wide lace', async ({ page }) => {
     await page.goto('./#/p/8');
     await expect(book(page)).toHaveAttribute('data-spread', '8');
-    // Frame: left 421, top 101, 599 × 459 (the pages start 10.5 inside it).
+    // Frame: LAYOUT-v3 left 421, top 101, 599 × 459 (the pages start 10.5 inside it), zoomed (DESK_ZOOM).
     const frame = await page.getByTestId('book-frame').boundingBox();
-    near(frame?.x, 421);
-    near(frame?.y, 101);
-    near(frame?.width, 599);
-    near(frame?.height, 459);
+    near(frame?.x, zx(421));
+    near(frame?.y, zy(101));
+    near(frame?.width, 599 * Z);
+    near(frame?.height, 459 * Z);
     await expect(page.getByTestId('book-frame')).toHaveCSS('opacity', '1');
     // Wide lace in, tall lace out.
     const wide = page.getByTestId('lace').locator('img').nth(0);
@@ -113,9 +114,9 @@ test.describe('book and lace at 1440×810', () => {
     await expect(wide).toHaveCSS('opacity', '1');
     await expect(tall).toHaveCSS('opacity', '0');
     const w = await wide.boundingBox();
-    near(w?.x, 380);
-    near(w?.y, 60);
-    near(w?.width, 680);
+    near(w?.x, zx(380));
+    near(w?.y, zy(60));
+    near(w?.width, 680 * Z);
     // The open book uses the -2000 page images.
     const srcs = await book(page)
       .locator('[data-face]:not([aria-hidden]) img')
@@ -129,24 +130,24 @@ test.describe('book and lace at 1440×810', () => {
   test('closed: the plain cover and green band sit in the tall lace', async ({ page }) => {
     await page.goto('./');
     const cover = await book(page).locator('[data-face="cover"]').first().boundingBox();
-    // Cover: left 570, top 101, 300 × 459.
-    near(cover?.x, 570, 2);
-    near(cover?.y, 101);
-    near(cover?.width, 300);
-    near(cover?.height, 459);
+    // Cover: LAYOUT-v3 left 570, top 101, 300 × 459, zoomed.
+    near(cover?.x, zx(570), 2);
+    near(cover?.y, zy(101));
+    near(cover?.width, 300 * Z);
+    near(cover?.height, 459 * Z);
     await expect(page.getByTestId('book-frame')).toHaveCSS('opacity', '0');
     const wide = page.getByTestId('lace').locator('img').nth(0);
     const tall = page.getByTestId('lace').locator('img').nth(1);
     await expect(wide).toHaveCSS('opacity', '0');
     await expect(tall).toHaveCSS('opacity', '1');
     const t = await tall.boundingBox();
-    near(t?.x, 529.3);
-    near(t?.y, 60.3);
-    near(t?.width, 381.3);
+    near(t?.x, zx(529.3));
+    near(t?.y, zy(60.3));
+    near(t?.width, 381.3 * Z);
     // The band: 13 wide, centred at 83% of the cover, wrapping 6 past its top and bottom, in #1f5a52.
     const strip = page.getByTestId('elastic-band').locator('path').nth(1);
     await expect(strip).toHaveAttribute('stroke', '#1f5a52');
-    await expect(strip).toHaveAttribute('stroke-width', '13');
+    await expect(strip).toHaveAttribute('stroke-width', String(13 * Z));
     // The path's own geometry (getBBox), mapped to the screen: a stroked path's client rect is padded.
     const geo = await strip.evaluate((el) => {
       const path = el as SVGPathElement;
@@ -155,9 +156,9 @@ test.describe('book and lace at 1440×810', () => {
       if (!m) return null;
       return { cx: m.a * (b.x + b.width / 2) + m.e, top: m.d * b.y + m.f, height: m.d * b.height };
     });
-    near(geo?.cx, 570 + 0.83 * 300, 2);
-    near(geo?.top, 101 - 6, 2);
-    near(geo?.height, 459 + 12, 2);
+    near(geo?.cx, zx(570 + 0.83 * 300), 2);
+    near(geo?.top, zy(101 - 6), 2);
+    near(geo?.height, (459 + 12) * Z, 2);
   });
 });
 
@@ -210,17 +211,18 @@ test.describe('paper notes at 1440×810', () => {
     await page.goto('./#/p/8');
     await expect(book(page)).toHaveAttribute('data-spread', '8');
     const card = await page.getByTestId('label-card').boundingBox();
-    near(card?.x, 86);
-    near(card?.y, 312);
-    near(card?.width, 229);
+    // LAYOUT-v3 positions, card and page moved 14 in, then zoomed.
+    near(card?.x, zx(100));
+    near(card?.y, zy(312));
+    near(card?.width, 229 * Z);
     const notes = await page.getByTestId('notes-page').boundingBox();
-    near(notes?.x, 1108.2);
-    near(notes?.y, 247.6);
-    near(notes?.width, 247.5);
+    near(notes?.x, zx(1094.2));
+    near(notes?.y, zy(247.6));
+    near(notes?.width, 247.5 * Z);
     const star = await page.getByTestId('sticker-star').boundingBox();
-    near(star?.x, 78);
-    near(star?.y, 282);
-    near(star?.width, 84);
+    near(star?.x, zx(92));
+    near(star?.y, zy(282));
+    near(star?.width, 84 * Z);
     await expect(page.getByTestId('sticker-dragonfly')).toBeVisible();
 
     // The label: title + one row per field that exists, with a dotted leader between label and value.
@@ -280,7 +282,7 @@ test('closing: the notes and stickers leave first, before the cover shuts', asyn
 test.describe('pill and bottom bar at 1440×810', () => {
   test.use({ viewport: { width: 1440, height: 810 }, reducedMotion: 'reduce' });
 
-  test('open: pill top right counting 16, thumbnails at 620, toolbar at 688', async ({ page }) => {
+  test('open: pill top right counting 16, thumbnails at 661, toolbar at 729', async ({ page }) => {
     await page.goto('./#/p/8');
     await expect(book(page)).toHaveAttribute('data-spread', '8');
 
@@ -298,11 +300,11 @@ test.describe('pill and bottom bar at 1440×810', () => {
     await expect(h1).toHaveCount(1);
     expect((await h1.boundingBox())?.width ?? 0).toBeLessThanOrEqual(1);
 
-    // Toolbar: 44px frosted round buttons at top 688, centred; zoom is there while open.
+    // Toolbar: 44px frosted round buttons at top 729 (lower than v3, under the larger book), centred; zoom is there while open.
     const bar = page.getByRole('navigation', { name: 'Book controls' });
     const prev = await bar.getByRole('button', { name: 'Previous page' }).boundingBox();
     near(prev?.width, 44);
-    near(prev?.y, 688);
+    near(prev?.y, 729);
     const b = await bar.boundingBox();
     near((b?.x ?? 0) + (b?.width ?? 0) / 2, 720, 2);
     await expect(bar.getByRole('button', { name: 'Zoom into the drawing' })).toBeVisible();
