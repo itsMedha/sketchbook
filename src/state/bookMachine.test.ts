@@ -36,6 +36,7 @@ describe('createBookState', () => {
     expect(createBookState(OPEN_COUNT)).toEqual({
       status: 'closed',
       bandOff: false,
+      bandBack: false,
       spread: 0,
       flip: null,
       queue: [],
@@ -68,6 +69,27 @@ describe('band and cover', () => {
     const opening = run(unlocked, { type: 'OPEN' });
     expect(opening).toMatchObject({ status: 'opening', flip: { leaf: 0, dir: 'fwd', source: 'click' } });
     expect(run(opening, end)).toMatchObject({ status: 'open', spread: 1, flip: null });
+  });
+
+  it('BAND_RESTORED puts the band back on the front cover: shut again until it is pulled off', () => {
+    const off = run(createBookState(OPEN_COUNT), { type: 'BAND_REMOVED' });
+    const on = run(off, { type: 'BAND_RESTORED' });
+    expect(on).toEqual({ ...createBookState(OPEN_COUNT), bandBack: true });
+    // shut: nothing flips, opens or jumps until the band comes off again
+    expect(run(on, { type: 'FLIP_START', dir: 'fwd', source: 'click' })).toBe(on);
+    expect(run(on, { type: 'OPEN' })).toBe(on);
+    expect(run(on, { type: 'JUMP', to: 4 })).toBe(on);
+    expect(run(on, { type: 'BAND_RESTORED' })).toBe(on);
+  });
+
+  it('BAND_RESTORED is ignored anywhere but the resting front cover', () => {
+    const open = createBookState(OPEN_COUNT, 3);
+    expect(run(open, { type: 'BAND_RESTORED' })).toBe(open);
+    const back = createBookState(OPEN_COUNT, OPEN_COUNT + 1);
+    expect(run(back, { type: 'BAND_RESTORED' })).toBe(back);
+    // mid-flip on the way to the cover
+    const closing = run(createBookState(OPEN_COUNT, 1), { type: 'FLIP_START', dir: 'back', source: 'click' });
+    expect(run(closing, { type: 'BAND_RESTORED' })).toBe(closing);
   });
 
   it('OPEN from the closed back cover flips the back cover open', () => {

@@ -140,3 +140,49 @@ test.describe('reduced motion', () => {
     await settle(page, 1);
   });
 });
+
+for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+  test.describe(`putting the band back on (${reducedMotion})`, () => {
+    test.use({ reducedMotion });
+
+    test('back on the front cover, the band can go back on, and comes off again', async ({ page }) => {
+      const restore = page.getByRole('button', { name: 'Put the band back on' });
+      await page.goto('./#/p/1');
+      await settle(page, 1);
+      // Only offered on the front cover.
+      await expect(restore).toHaveCount(0);
+      await page.getByRole('button', { name: 'Previous page' }).click();
+      await settle(page, 0);
+      await expect(band(page)).toHaveCount(0);
+
+      await restore.click();
+      await expect(band(page)).toBeVisible();
+      await expect(band(page)).toHaveCSS('opacity', '1');
+      await expect(band(page)).toBeFocused();
+      await expect(restore).toHaveCount(0);
+      // Shut again: the arrows can't turn the cover until the band comes off.
+      await expect(book(page)).toHaveAttribute('data-view', '0');
+
+      // Enter on the focused band takes it off and opens the book.
+      await page.keyboard.press('Enter');
+      await settle(page, 1);
+      await expect(band(page)).toHaveCount(0);
+    });
+  });
+}
+
+test('a band put back on stays on when the layout switches between desktop and phone', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'resizes a desktop window');
+  await page.goto('./#/p/1');
+  await settle(page, 1);
+  await page.getByRole('button', { name: 'Previous page' }).click();
+  await settle(page, 0);
+  await page.getByRole('button', { name: 'Put the band back on' }).click();
+  await expect(band(page)).toBeVisible();
+  await page.setViewportSize({ width: 412, height: 900 });
+  await expect(book(page)).toHaveAttribute('data-mode', 'single');
+  await expect(band(page)).toBeVisible();
+});

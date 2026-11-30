@@ -16,6 +16,8 @@ export const BAND_V3 = { width: 13, wrap: 6, ribs: [-3.9, -1.3, 1.3, 3.9], ribCo
 export const BAND_ELASTIC = 0.65;
 /** Released short: springs back with a wobble. */
 export const BAND_SPRING_BACK = { type: 'spring', stiffness: 600, damping: 12 } as const;
+/** Where the band starts when it is put back on (px at the desk scale, deg), before springing into place. */
+export const BAND_PUT_ON = { x: 70, rotate: 8 } as const;
 /** Snapped: flies off fast. */
 export const BAND_SNAP_SPRING = { type: 'spring', stiffness: 380, damping: 30 } as const;
 export const BAND_FLY_X = 300;

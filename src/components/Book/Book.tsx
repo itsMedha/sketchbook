@@ -157,7 +157,7 @@ export function Book({ pageW, pageH, deskScale }: BookProps) {
         canNext={canNext && state.bandOff}
         single={single}
       />
-      {view === 0 && !state.bandOff && <ElasticBand pageH={pageH} scale={deskScale} />}
+      {view === 0 && !state.bandOff && <ElasticBand pageH={pageH} scale={deskScale} enter={state.bandBack} />}
     </section>
   );
 }

@@ -12,14 +12,23 @@ import styles from './Toolbar.module.css';
  * The control row under the book (PLAN.md 9.7): back, grid, share, zoom, sound, forward.
  * Round 40px icon buttons with labels and tooltips. On the v3 desk: 44px frosted buttons, and while the
  * book is closed the zoom button is hidden (LAYOUT-v3 → Toolbar).
+ *
+ * Back on the front cover with the band off, a band button puts it back on; focus moves to the band, so
+ * Enter takes it straight off again.
  */
 export function Toolbar() {
-  const { book, state } = useBook();
+  const { book, state, dispatch } = useBook();
   const { overlay, openOverlay, closeOverlay } = useUi();
   const sound = useSound();
   const share = useShare(`${book.title} · ${book.volume}`);
   const open = viewKind(state.spread, state.openCount) === 'open';
   const desk = useOnDesk();
+  const bandBack = state.spread === 0 && state.bandOff && !state.flip;
+  const restoreBand = () => {
+    dispatch({ type: 'BAND_RESTORED' });
+    // the button goes away with the band back on: hand focus to the band (after it mounts)
+    requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-testid="elastic-band"]')?.focus());
+  };
 
   return (
     <nav className={styles.toolbar} aria-label="Book controls" data-desk={desk || undefined}>
@@ -46,6 +55,18 @@ export function Toolbar() {
       >
         <ToolIcon name="share" />
       </button>
+      {bandBack && (
+        <button
+          type="button"
+          className={styles.button}
+          data-toolbar="band"
+          data-tip="put the band back on"
+          aria-label="Put the band back on"
+          onClick={restoreBand}
+        >
+          <ToolIcon name="band" />
+        </button>
+      )}
       {(open || !desk) && (
         <button
           type="button"

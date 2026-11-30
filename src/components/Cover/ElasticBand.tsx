@@ -1,6 +1,7 @@
 import { animate, motion, useMotionValue, useReducedMotion, useTransform, type PanInfo } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  BAND_PUT_ON,
   BAND_ELASTIC,
   BAND_POSITION,
   BAND_POSITION_V3,
@@ -30,8 +31,11 @@ const SLACK = 80;
  *
  * Given the desk scale (desktop, layout v3) it takes the v3 look: 13 stage px wide with four faint ribs, at
  * 83% of the 300-wide cover, wrapping 6 stage px past the cover's top and bottom.
+ *
+ * `enter`: the band was just put back on (BAND_RESTORED). It stretches in from the right and springs into
+ * place with the snap sound; with reduced motion it just fades in.
  */
-export function ElasticBand({ pageH, scale }: { pageH: number; scale?: number }) {
+export function ElasticBand({ pageH, scale, enter }: { pageH: number; scale?: number; enter?: boolean }) {
   const v3 = scale !== undefined;
   const { book, dispatch, removeBand } = useBook();
   const reduced = useReducedMotion() ?? false;
@@ -40,9 +44,10 @@ export function ElasticBand({ pageH, scale }: { pageH: number; scale?: number })
   const dragged = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  const x = useMotionValue(0);
-  const rotate = useMotionValue(0);
-  const opacity = useMotionValue(1);
+  // Put back on: start off to the right and see-through, then spring in (the effect below).
+  const x = useMotionValue(enter && !reduced ? BAND_PUT_ON.x * (scale ?? 1) : 0);
+  const rotate = useMotionValue(enter && !reduced ? BAND_PUT_ON.rotate : 0);
+  const opacity = useMotionValue(enter ? 0 : 1);
   const scaleY = useTransform(x, bandStretch);
   const wrap = v3 ? (COVER_V3.overhangY + BAND_V3.wrap) * scale : WRAP;
   const height = pageH + 2 * wrap;
@@ -89,6 +94,20 @@ export function ElasticBand({ pageH, scale }: { pageH: number; scale?: number })
   }, [removeBand, snap]);
 
   useEffect(() => () => clearTimeout(timer.current), []);
+
+  // Only on mount: the band appears already put back, so this runs once per return.
+  useEffect(() => {
+    if (!enter) return;
+    play('band');
+    if (reduced) {
+      void animate(opacity, 1, { duration: readMs('--panel-ms') / 1000 });
+      return;
+    }
+    void animate(x, 0, BAND_SPRING_BACK);
+    void animate(rotate, 0, BAND_SPRING_BACK);
+    void animate(opacity, 1, { duration: readMs('--panel-ms') / 1000 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const onDragEnd = (_: unknown, info: PanInfo) => {
     if (snapping) return;
