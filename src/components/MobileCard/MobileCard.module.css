@@ -4,6 +4,7 @@
 }
 
 .wrap {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -29,14 +30,17 @@
   transform-style: preserve-3d;
 }
 
+/* Layout v3: the faces are the desk's papers (lined page, label card), each with its own drop shadow. */
 .face {
   grid-area: 1 / 1;
-  padding: 16px 18px;
-  border: 1px solid color-mix(in srgb, var(--desk-ink) 45%, transparent);
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--desk) 85%, var(--desk-ink));
+  align-self: center;
   backface-visibility: hidden;
   text-align: left;
+  filter: drop-shadow(2px 7px 7px rgb(27 18 16 / 0.38));
+}
+
+:global(html[data-theme='dark']) .face {
+  filter: drop-shadow(2px 7px 8px rgb(0 0 0 / 0.45)) brightness(0.93);
 }
 
 .back {
@@ -48,50 +52,49 @@
   transform: none;
 }
 
-/* The label inside the card loses its own frame. */
-.face > [data-testid='gallery-label'] {
-  max-width: none;
-  padding: 0;
-  border: 0;
-}
-
+/* a frosted chip, so it reads on both photos */
 .hint {
   margin: 0;
-  padding: 6px 10px;
+  padding: 6px 12px;
   border: 0;
-  background: none;
+  border-radius: 14px;
+  background: var(--btn);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   cursor: pointer;
   font-family: var(--font-mono);
   font-size: 11px;
-  color: var(--desk-ink-muted);
+  color: var(--ink);
 }
 
-.notes {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+/* the star on the label card's top-left corner, in LAYOUT-v3's proportions (84 wide on a 229 card, 8 left
+   of it and 30 above); margin-top % is of the width, like the card's own size */
+.labelFace {
+  position: relative;
 }
 
-.notes li {
-  display: grid;
-  gap: 2px;
+.star {
+  position: absolute;
+  left: -3.5%;
+  top: 0;
+  z-index: 1;
+  width: 36.7%;
+  margin-top: -13.1%;
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(2px 5px 5px rgb(30 15 10 / 0.32));
 }
 
-.noteLabel {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--desk-ink-muted);
+:global(html[data-theme='dark']) .star {
+  filter: drop-shadow(2px 5px 6px rgb(0 0 0 / 0.45)) brightness(0.9);
 }
 
-.noteText {
-  font-family: var(--font-hand);
-  font-size: 22px;
-  line-height: 1.15;
+/* the intro and outro on cream paper, in pen ink */
+.paperCard {
+  padding: 18px 20px;
+  border-radius: 3px;
+  background: #f3ecdf;
+  color: var(--pen);
 }
 
 .intro {
@@ -110,7 +113,7 @@
   margin: 0;
   font-family: var(--font-mono);
   font-size: 12px;
-  color: var(--desk-ink-muted);
+  color: var(--pen-soft);
 }
 
 .outro {
@@ -131,6 +134,6 @@
 }
 
 .links a {
-  color: var(--desk-ink);
+  color: var(--pen);
   text-underline-offset: 3px;
 }

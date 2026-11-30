@@ -127,3 +127,18 @@
   outline: 2px solid var(--ink);
   outline-offset: 3px;
 }
+
+/* Phones: the v3 thumbnails, but the row stays the column's width and scrolls sideways, with room above for
+   the raised current thumbnail and its ring (the scroller clips). */
+@media (max-width: 999.98px) {
+  .timeline[data-desk] {
+    /* no percentage: it would count the thumbnails towards the column's width (see .timeline) */
+    width: calc(100vw - 2 * var(--gutter));
+    max-width: 100%;
+  }
+
+  .timeline[data-desk] .strip {
+    padding: 10px 4px 6px;
+    overflow-x: auto;
+  }
+}

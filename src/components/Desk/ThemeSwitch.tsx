@@ -23,7 +23,7 @@ function Moon({ className }: { className?: string }) {
  * slides across showing the current one. A real switch: Space / Enter toggle it, screen readers hear its
  * state. Reduced motion: the knob jumps instead of sliding (global.css).
  */
-export function ThemeSwitch() {
+export function ThemeSwitch({ className }: { className?: string | undefined }) {
   const { theme, toggle } = useTheme();
   const dark = theme === 'dark';
   return (
@@ -32,7 +32,7 @@ export function ThemeSwitch() {
       role="switch"
       aria-checked={dark}
       aria-label="Night mode"
-      className={styles.switch}
+      className={[styles.switch, className].filter(Boolean).join(' ')}
       data-testid="theme-switch"
       onClick={toggle}
     >

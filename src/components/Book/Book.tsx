@@ -18,7 +18,10 @@ import { StackEdges } from './StackEdges';
 interface BookProps {
   pageW: number;
   pageH: number;
-  /** desktop, layout v3: the desk scale. The book gets its blue frame, the v3 cover and band, the -2000 images. */
+  /**
+   * Layout v3: the desk scale (on phones, pageW / 289). The book gets its blue frame and the v3 cover and band;
+   * the open spread on desktop also loads the -2000 images.
+   */
   deskScale?: number;
 }
 
@@ -128,7 +131,7 @@ export function Book({ pageW, pageH, deskScale }: BookProps) {
             paper={book.paper}
             coverAlts={coverAlts}
             pageW={pageW}
-            largest={desk}
+            largest={desk && !single}
             angle={angle}
             live={leaf.index === liveLeaf}
           />

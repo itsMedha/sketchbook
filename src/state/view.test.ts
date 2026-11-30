@@ -6,7 +6,6 @@ import {
   leafZIndex,
   loadsEagerly,
   deskPill,
-  pillText,
   showsImages,
   viewKind,
 } from './view';
@@ -79,14 +78,6 @@ describe('image windows', () => {
     expect(showsImages(9, 5)).toBe(false);
     expect(loadsEagerly(7, 5)).toBe(true);
     expect(loadsEagerly(8, 5)).toBe(false);
-  });
-});
-
-describe('pillText', () => {
-  it('labels covers and open pages', () => {
-    expect(pillText(0, OPEN)).toBe('cover');
-    expect(pillText(7, OPEN)).toBe('page 7 of 11');
-    expect(pillText(OPEN + 1, OPEN)).toBe('back cover');
   });
 });
 

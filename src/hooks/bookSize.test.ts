@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeBookSize, GUTTER, SIDE_RESERVE, VERTICAL_RESERVE } from './bookSize';
+import { computeBookSize, PHONE_LACE_W, PHONE_SIDE, SIDE_RESERVE, VERTICAL_RESERVE } from './bookSize';
 
 const A = 0.707;
 
@@ -29,16 +29,17 @@ describe('computeBookSize', () => {
     expect(2 * pageW).toBeLessThanOrEqual(1100);
   });
 
-  it('shows one page about 92vw wide on a phone', () => {
+  it('on a phone, sizes the page so its frame and lace fill the width', () => {
     const { pageW } = computeBookSize(390, 844, A);
-    expect(pageW).toBeLessThanOrEqual(390 - 2 * GUTTER);
-    expect(pageW).toBeGreaterThan(390 - 2 * GUTTER - 4);
+    const lace = pageW * PHONE_LACE_W;
+    expect(lace).toBeLessThanOrEqual(390 - 2 * PHONE_SIDE);
+    expect(lace).toBeGreaterThan(390 - 2 * PHONE_SIDE - 4);
   });
 
-  it('keeps a tablet page within 72vh', () => {
+  it('keeps a tablet page within 60vh', () => {
     const { pageW, pageH } = computeBookSize(900, 1000, A);
-    expect(pageH).toBeLessThanOrEqual(720);
-    expect(pageW).toBeLessThanOrEqual(900 * 0.92);
+    expect(pageH).toBeLessThanOrEqual(600);
+    expect(pageW * PHONE_LACE_W).toBeLessThanOrEqual(900 - 2 * PHONE_SIDE);
   });
 
   it('keeps the aspect ratio within a pixel', () => {

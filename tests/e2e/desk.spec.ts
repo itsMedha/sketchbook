@@ -118,10 +118,18 @@ test.describe('book and lace at 1440×810', () => {
     near(w?.y, zy(60));
     near(w?.width, 680 * Z);
     // The open book uses the -2000 page images.
+    // currentSrc is empty until an image starts loading, so poll rather than read it once.
+    await expect
+      .poll(() =>
+        book(page)
+          .locator('[data-face]:not([aria-hidden]) img')
+          .evaluateAll((imgs) => imgs.map((i) => (i as HTMLImageElement).currentSrc)),
+      )
+      .toEqual(expect.arrayContaining([expect.stringContaining('-2000.webp')]));
     const srcs = await book(page)
       .locator('[data-face]:not([aria-hidden]) img')
       .evaluateAll((imgs) => imgs.map((i) => (i as HTMLImageElement).currentSrc));
-    expect(srcs.every((s) => s.includes('-2000.webp'))).toBe(true);
+    expect(srcs.every((s) => s === '' || s.includes('-2000.webp'))).toBe(true);
     // No page-edge stacks and no "pull the band" hint on the desk.
     await expect(book(page).locator('[data-layers]')).toHaveCount(0);
     await expect(page.getByTestId('open-hint')).toHaveCount(0);

@@ -1,0 +1,25 @@
+/* Fixed height so nothing below moves while fonts load. */
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: var(--topbar-h);
+  padding: 0 var(--gutter);
+}
+
+/* .bar .inBar outranks the pill's and the switch's own absolute desktop placement */
+.bar .inBar {
+  position: relative;
+  inset: auto;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

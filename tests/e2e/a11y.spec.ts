@@ -115,3 +115,18 @@ test('removing the band from the keyboard moves focus to the next button', async
   await expect(book(page)).toHaveAttribute('data-spread', '1', { timeout: 10_000 });
   await expect(page.getByRole('button', { name: 'Next page' })).toBeFocused();
 });
+
+// Phones at night (layout v3): the photos, the frosted controls and the paper card in dark mode.
+// Desktop's night checks live in desk.spec.
+test.describe('phones at night', () => {
+  test.use({ colorScheme: 'dark' });
+
+  for (const s of states) {
+    test(`no serious accessibility issues at night: ${s.name}`, async ({ page, isMobile }) => {
+      test.skip(!isMobile, 'desk.spec covers desktop at night');
+      await s.open(page);
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+      expect(await serious(page)).toEqual([]);
+    });
+  }
+});

@@ -61,15 +61,14 @@ test('typing a spread into the URL on the closed cover takes the band off and go
   await expect(page.getByRole('button', { name: 'Remove elastic band' })).toHaveCount(0);
 });
 
-test('the title closes the book as a navigation; Back reopens it', async ({ page, isMobile }) => {
-  test.skip(!isMobile, 'the v3 desk has no visible title (a hidden h1); ‹ closes the book there');
-  await page.goto('./#/p/3');
-  await settle(page, 3);
-  await page.getByRole('button', { name: /close the book/ }).click();
+test('‹ on the first page closes the book and the URL follows', async ({ page }) => {
+  // v3 (desktop and phones): no visible title, so ‹ on spread 1 is how you close the book.
+  await page.goto('./#/p/1');
+  await settle(page, 1);
+  await tool(page, 'Previous page').click();
   await settle(page, 0);
+  // A flip, so it replaces the URL like any other turn.
   expect(await hash(page)).toBe('#/');
-  await page.goBack();
-  await settle(page, 3);
 });
 
 test('the grid is fully keyboard-usable and jumps without a flip sequence', async ({ page }) => {
@@ -209,7 +208,13 @@ for (const size of [
 
 test('nothing makes the page scroll sideways on a phone', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'phone layout');
-  for (const url of ['./', './#/p/4']) {
+  for (const [width, url] of [
+    [360, './'],
+    [360, './#/p/8'],
+    [412, './#/p/4'],
+    [430, './#/p/8'],
+  ] as const) {
+    await page.setViewportSize({ width, height: 800 });
     await page.goto(url);
     await page.waitForTimeout(600);
     const widths = await page.evaluate(() => ({

@@ -1,4 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
+import { PHONE_LACE_W } from '../../src/hooks/bookSize';
+
+const near = (a: number | undefined, b: number, tol = 2) =>
+  expect(Math.abs((a ?? NaN) - b)).toBeLessThan(tol);
 
 // Single-page mode (PLAN.md 10): phones and anything under 1000px wide.
 test.beforeEach(({ isMobile }) => {
@@ -31,9 +35,13 @@ test('shows one page at a time, hinged on its left edge', async ({ page }) => {
   await expect(book(page)).toHaveAttribute('data-mode', 'single');
   const box = await book(page).boundingBox();
   const vw = page.viewportSize()?.width ?? 0;
-  // About 92vw, inside the gutters.
-  expect(box?.width ?? 0).toBeGreaterThan(vw * 0.85);
-  expect(box?.width ?? 0).toBeLessThanOrEqual(vw);
+  // The page, its blue frame and the lace fill the width, 12px from each edge (bookSize → PHONE_LACE_W).
+  const lace = await page.getByTestId('lace').boundingBox();
+  near(lace?.x, 12);
+  near((lace?.x ?? 0) + (lace?.width ?? 0), vw - 12);
+  near(box?.width, (vw - 24) / PHONE_LACE_W);
+  // the lace is centred on the page
+  near((lace?.x ?? 0) + (lace?.width ?? 0) / 2, (box?.x ?? 0) + (box?.width ?? 0) / 2);
   await expect(book(page).locator('[data-face]:not([aria-hidden])')).toHaveCount(1);
 });
 
@@ -206,4 +214,84 @@ test('turning the phone sideways (or widening the window) keeps the place', asyn
   await page.setViewportSize({ width: 412, height: 839 });
   await expect(book(page)).toHaveAttribute('data-mode', 'single');
   await expect(book(page)).toHaveAttribute('data-spread', '6');
+});
+
+test('the book lies in the lace: blue frame while open, the plain cover and v3 band when closed', async ({
+  page,
+}) => {
+  await page.goto('./');
+  await expect(page.getByTestId('lace')).toBeVisible();
+  await expect(page.getByTestId('book-frame')).toHaveCSS('opacity', '0');
+  await expect(book(page).locator('[data-layers]')).toHaveCount(0);
+  await expect(page.getByTestId('elastic-band').locator('path').nth(1)).toHaveAttribute('stroke', '#1f5a52');
+
+  await page.goto('./#/p/2');
+  await settled(page);
+  await expect(page.getByTestId('lace')).toBeVisible();
+  await expect(page.getByTestId('book-frame')).toHaveCSS('opacity', '1');
+  // phones keep the smaller images (no -2000)
+  await expect
+    .poll(() =>
+      book(page)
+        .locator('[data-face]:not([aria-hidden]) img')
+        .evaluateAll((imgs) => imgs.map((i) => (i as HTMLImageElement).currentSrc)),
+    )
+    .toEqual([expect.stringMatching(/^(?!.*-2000).*\.webp$/)]);
+});
+
+test('the card is the desk papers: the lined page, then the label card with its star', async ({ page }) => {
+  await page.goto('./#/p/8');
+  await settled(page);
+  const card = page.getByTestId('mobile-card');
+  // The notes are written on the lined page (the same SVG as the desk), three statements.
+  await expect(card.locator('[data-note-text]')).toHaveCount(3);
+  await expect(card.locator('svg image').first()).toHaveAttribute('href', /notes-page\.svg$/);
+  // The dragonfly sits on the lace while the book is open.
+  await expect(page.getByTestId('sticker-dragonfly')).toBeVisible();
+
+  await card.getByRole('button', { name: /see the label/ }).click();
+  await expect(card.locator('text').filter({ hasText: 'Spider girl' })).toBeAttached();
+  await expect(card.getByTestId('sticker-star')).toBeAttached();
+
+  // Closed: no dragonfly; the intro sits on cream paper in pen ink.
+  await page.goto('./');
+  await expect(page.getByTestId('sticker-dragonfly')).toHaveCount(0);
+  await expect(card.locator('p').first()).toHaveCSS('color', 'rgb(35, 49, 94)');
+});
+
+test('the controls take the v3 look: frosted 44px buttons, 46px thumbnails, no zoom while closed', async ({
+  page,
+}) => {
+  await page.goto('./');
+  const bar = page.getByRole('navigation', { name: 'Book controls' });
+  await expect(bar.getByRole('button', { name: 'Zoom into the drawing' })).toHaveCount(0);
+  await page.goto('./#/p/8');
+  await settled(page);
+  const grid = bar.getByRole('button', { name: 'Show all spreads' });
+  await expect(grid).toHaveCSS('backdrop-filter', /blur/);
+  expect((await grid.boundingBox())?.width).toBeCloseTo(44, 0);
+  const thumb = page.getByRole('list', { name: 'Spreads' }).getByRole('button', { name: /^Spread 7/ });
+  expect((await thumb.boundingBox())?.height).toBeCloseTo(46, 0);
+});
+
+test.describe('reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('nothing floats, the notes are simply there, and the lace and stickers stay', async ({ page }) => {
+    await page.goto('./');
+    await expect(page.getByTestId('lace')).toBeVisible();
+    await expect(page.locator('[data-floating]')).toHaveCount(0);
+    await page.goto('./#/p/8');
+    await settled(page);
+    const card = page.getByTestId('mobile-card');
+    await expect(card.locator('[data-note-text]')).toHaveCount(3);
+    // no letter-by-letter write-on
+    await expect(card.locator('[data-note-text] tspan')).toHaveCount(0);
+    await expect(page.getByTestId('sticker-dragonfly')).toBeVisible();
+    // the theme knob jumps instead of sliding
+    const knob = page.getByTestId('theme-switch').locator('span').first();
+    expect(
+      Number.parseFloat(await knob.evaluate((el) => getComputedStyle(el).transitionDuration)),
+    ).toBeLessThan(0.01);
+  });
 });

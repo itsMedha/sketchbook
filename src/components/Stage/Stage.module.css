@@ -3,8 +3,8 @@
   display: grid;
   grid-template-rows: auto 1fr;
   min-height: 100%;
-  background: var(--desk);
-  color: var(--desk-ink);
+  /* transparent: the phone photos (PhoneDesk) show through */
+  color: var(--ink);
 }
 
 /* Narrow screens: the book first, then the margins stacked under it (Phase 6 redesigns this). */

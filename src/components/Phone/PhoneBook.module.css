@@ -1,0 +1,38 @@
+/* .phoneBook joins ClosedBook's own class; the inner box is the lace's size (padding from PhoneBook). */
+.inner {
+  position: relative;
+}
+
+/* Stretched to the framed page plus 9.6% on every side (the page is a touch taller than the lace's box,
+   1.6%, which doesn't show in the lace). The same light file in both themes. */
+.lace {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: drop-shadow(calc(var(--s) * 6px) calc(var(--s) * 12px) calc(var(--s) * 10px) rgb(25 12 20 / 0.35));
+}
+
+/* The lace is sized to the screen less 12px each side (bookSize → PHONE_SIDE), wider than the column's
+   content box (less --gutter each side): pull it out by the difference so it never widens the page. */
+.phoneBook {
+  margin-inline: calc(12px - var(--gutter));
+}
+
+/* LAYOUT-v3 puts the dragonfly 20% of the lace wide on its top-left corner, turned 20°; kept inside the screen. */
+.dragonfly {
+  position: absolute;
+  left: -8px;
+  top: -4px;
+  z-index: 60;
+  width: 20%;
+  height: auto;
+  rotate: 20deg;
+  pointer-events: none;
+  filter: drop-shadow(2px 5px 5px rgb(30 15 10 / 0.32));
+}
+
+:global(html[data-theme='dark']) .dragonfly {
+  filter: drop-shadow(2px 5px 6px rgb(0 0 0 / 0.45)) brightness(0.9);
+}
