@@ -273,3 +273,25 @@ test('the controls take the v3 look: frosted 44px buttons, 46px thumbnails, no z
   const thumb = page.getByRole('list', { name: 'Spreads' }).getByRole('button', { name: /^Spread 7/ });
   expect((await thumb.boundingBox())?.height).toBeCloseTo(46, 0);
 });
+
+test.describe('reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('nothing floats, the notes are simply there, and the lace and stickers stay', async ({ page }) => {
+    await page.goto('./');
+    await expect(page.getByTestId('lace')).toBeVisible();
+    await expect(page.locator('[data-floating]')).toHaveCount(0);
+    await page.goto('./#/p/8');
+    await settled(page);
+    const card = page.getByTestId('mobile-card');
+    await expect(card.locator('[data-note-text]')).toHaveCount(3);
+    // no letter-by-letter write-on
+    await expect(card.locator('[data-note-text] tspan')).toHaveCount(0);
+    await expect(page.getByTestId('sticker-dragonfly')).toBeVisible();
+    // the theme knob jumps instead of sliding
+    const knob = page.getByTestId('theme-switch').locator('span').first();
+    expect(
+      Number.parseFloat(await knob.evaluate((el) => getComputedStyle(el).transitionDuration)),
+    ).toBeLessThan(0.01);
+  });
+});

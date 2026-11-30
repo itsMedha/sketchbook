@@ -144,13 +144,16 @@ test.describe('timing-sensitive', () => {
   // to count as a flick. Retry rather than loosen the 500px/s rule.
   test.describe.configure({ retries: 2 });
 
-  test('a quick flick from the edge turns the page even before halfway', async ({ page }) => {
+  test('a quick flick from the edge turns the page even before halfway', async ({ page, isMobile }) => {
     await openAt(page, 2);
-    const { spineX, pageW, midY } = await pageRects(page);
+    const { box, spineX, pageW, midY } = await pageRects(page);
     const grab = spineX + pageW - 6;
     await page.mouse.move(grab, midY);
     await page.mouse.down();
-    await page.mouse.move(grab - pageW * 0.3, midY, { steps: 3 }); // fast: 3 events
+    // ~110px in three events, still short of halfway (pageRects halves the box, but on a phone the box is one
+    // page). Shorter steps let a busy test machine stretch them below the 500px/s rule.
+    const dist = Math.min(110, (isMobile ? box.width : pageW) * 0.45);
+    await page.mouse.move(grab - dist, midY, { steps: 3 }); // fast: 3 events
     await page.mouse.up();
     await settle(page, 3);
   });
