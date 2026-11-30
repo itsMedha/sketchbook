@@ -21,6 +21,8 @@ export interface Flip {
 export interface BookState {
   status: Status;
   bandOff: boolean;
+  /** the band was put back on by hand (BAND_RESTORED), so it plays its put-on animation when it appears */
+  bandBack: boolean;
   spread: number;
   flip: null | Flip;
   /** target views still to visit, in order (queued click flip, or the tail of a jump) */
@@ -33,6 +35,8 @@ export interface BookState {
 
 export type Action =
   | { type: 'BAND_REMOVED' }
+  /** Back on the front cover: put the band back on, so the book is shut again until it's pulled off. */
+  | { type: 'BAND_RESTORED' }
   | { type: 'OPEN' }
   | { type: 'CLOSE' }
   | { type: 'FLIP_START'; dir: FlipDir; source: 'click' | 'drag' }
@@ -49,6 +53,7 @@ export function createBookState(openCount: number, at?: number): BookState {
     return {
       status: 'closed',
       bandOff: false,
+      bandBack: false,
       spread: 0,
       flip: null,
       queue: [],
@@ -60,6 +65,7 @@ export function createBookState(openCount: number, at?: number): BookState {
   return {
     status: settledStatus(spread, openCount),
     bandOff: true,
+    bandBack: false,
     spread,
     flip: null,
     queue: [],
@@ -82,7 +88,11 @@ export function bookReducer(state: BookState, action: Action): BookState {
   switch (action.type) {
     case 'BAND_REMOVED':
       if (state.bandOff) return state;
-      return { ...state, bandOff: true, status: 'locked-open' };
+      return { ...state, bandOff: true, bandBack: false, status: 'locked-open' };
+
+    case 'BAND_RESTORED':
+      if (!state.bandOff || state.spread !== 0 || state.flip) return state;
+      return { ...state, bandOff: false, bandBack: true, status: 'closed', queue: [] };
 
     case 'OPEN':
       if (state.status !== 'locked-open' || state.flip) return state;

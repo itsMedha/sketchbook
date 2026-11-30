@@ -10,7 +10,8 @@ const common = {
   'aria-hidden': true,
 } as const;
 
-export type ToolIconName = 'grid' | 'share' | 'zoom' | 'sound-on' | 'sound-off' | 'close' | 'plus' | 'minus';
+export type ToolIconName =
+  'grid' | 'share' | 'zoom' | 'sound-on' | 'sound-off' | 'close' | 'plus' | 'minus' | 'band';
 
 const PATHS: Record<ToolIconName, string[]> = {
   grid: ['M4 4h6v6H4z', 'M14 4h6v6h-6z', 'M4 14h6v6H4z', 'M14 14h6v6h-6z'],
@@ -21,6 +22,8 @@ const PATHS: Record<ToolIconName, string[]> = {
   close: ['M6 6l12 12', 'M18 6L6 18'],
   plus: ['M12 5v14', 'M5 12h14'],
   minus: ['M5 12h14'],
+  // a closed book with the band round it
+  band: ['M6 3.5h11a1.5 1.5 0 011.5 1.5v14a1.5 1.5 0 01-1.5 1.5H6z', 'M14.5 2v20'],
 };
 
 export function ToolIcon({ name }: { name: ToolIconName }) {
